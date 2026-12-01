@@ -114,14 +114,14 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.4.5 <sub>(2026-11-26)</sub>
+## Latest release: 1.4.6 <sub>(2026-12-01)</sub>
 
-OmniGlass now tells you when a new version is out.
+A star-field background behind the whole app.
 
-### Updates
-- A pop-up opens when a newer version is available. It shows what is new, with Install now, Later and Skip this version.
-- Later keeps the reminder bar at the top of the window. Skip this version stops the pop-up for that version only.
-- The app now looks for updates every six hours while it is open, not just when it starts.
+### Look
+- Four star-field pictures now sit behind the entire window, top to bottom, including the top bar and the side rail.
+- Each tab shows a different one: Events, Blueprints, Minerals, Reputation and Settings.
+- The Glass slider in the top bar still sets how see-through the window is.
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->
