@@ -1,0 +1,49 @@
+# Builds and tests OmniGlass OS on Windows for every change. This is the check that the Rust side compiles and the installer is made.
+# Unsigned unless the repository has the TAURI_SIGNING_PRIVATE_KEY secret (the updater signing key); without it the installer is built
+# with updater artifacts off, which is enough to prove the build works.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      HAS_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: JavaScript tests
+        run: npm test
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Rust tests
+        run: npm run test:rust
+      - name: Build the installer (signed)
+        if: env.HAS_KEY == 'true'
+        run: npm run build
+      - name: Build the installer (unsigned, no updater files)
+        if: env.HAS_KEY != 'true'
+        shell: bash
+        run: npm run build -- --config '{"bundle":{"createUpdaterArtifacts":false}}'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: OmniGlass-OS-windows
+          path: src-tauri/target/release/bundle/nsis/*
+          if-no-files-found: error
+          retention-days: 14
