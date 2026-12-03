@@ -1,0 +1,24 @@
+# One-off, run by hand (Actions > backfill-notes > Run workflow): puts release/notes-<version>.md on the matching release page in
+# omniglass-release, above the SHA-256 line already there. Releases that already show notes are left alone, and so are versions
+# that have no notes file. Safe to run again.
+name: backfill-notes
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add the notes
+        shell: bash
+        run: |
+          for f in release/notes-*.md; do
+            v="${f#release/notes-}"; v="${v%.md}"
+            old="$(gh release view "v$v" --repo FinTac-Omniglass/omniglass-release --json body --jq .body 2>/dev/null)" || { echo "v$v: no release yet"; continue; }
+            case "$old" in "# OmniGlass OS"*) echo "v$v: already has notes"; continue;; esac
+            { cat "$f"; printf '\n\n---\n%s\n' "$old"; } > body.md
+            gh release edit "v$v" --repo FinTac-Omniglass/omniglass-release --notes-file body.md && echo "v$v: notes added"
+          done

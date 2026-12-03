@@ -1,0 +1,99 @@
+# Publishes a signed release to FinTac-Omniglass/omniglass-release when a version tag is pushed (git tag v0.3.0 && git push --tags).
+# Needs two repository secrets: TAURI_SIGNING_PRIVATE_KEY (+ _PASSWORD) and RELEASES_TOKEN, a token that can write releases in omniglass-release.
+# Windows code signing (optional, turns on by itself): Azure Artifact Signing. Add secrets AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
+# AZURE_TENANT_ID and repository variables ARTIFACT_SIGNING_ENDPOINT (e.g. https://eus.codesigning.azure.net), ARTIFACT_SIGNING_ACCOUNT,
+# ARTIFACT_SIGNING_PROFILE. The installer and the app inside it are signed during the build, before the updater signature is made,
+# so auto-update keeps working. Without those secrets the release is built exactly as before (not code-signed).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      GH_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+      SIGN_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+      SIGN_ACCOUNT: ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+      SIGN_PROFILE: ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Version must match the tag
+        shell: bash
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          conf=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          [ "$v" = "$conf" ] || { echo "Tag v$v does not match tauri.conf.json version $conf"; exit 1; }
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm test
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Install the code-signing tool
+        if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
+        run: cargo install artifact-signing-cli --locked
+      - name: Build the installer (code-signed)
+        if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
+        shell: bash
+        run: |
+          cfg=$(node -e 'const e=process.env; console.log(JSON.stringify({bundle:{windows:{signCommand:"artifact-signing-cli -e "+e.SIGN_ENDPOINT+" -a "+e.SIGN_ACCOUNT+" -c "+e.SIGN_PROFILE+" %1"}}}))')
+          npm run build -- --config "$cfg"
+      - name: Check the code signature
+        if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          $f = Get-ChildItem "src-tauri/target/release/bundle/nsis/*-setup.exe" | Select-Object -First 1
+          $s = Get-AuthenticodeSignature $f.FullName
+          "$($f.Name): $($s.Status) $($s.SignerCertificate.Subject)"
+          if ($s.Status -ne 'Valid') { throw "The installer is not validly signed" }
+      - name: Build the installer (updater-signed only)
+        if: env.AZURE_CLIENT_ID == '' || env.SIGN_ACCOUNT == ''
+        run: npm run build
+      - name: Make latest.json and the checksum
+        shell: bash
+        run: |
+          dir="src-tauri/target/release/bundle/nsis"
+          cp "$dir/OmniGlass OS_${VERSION}_x64-setup.exe" "OmniGlass-OS-${VERSION}-x64-setup.exe"
+          node tools/release/latest-json.mjs "$VERSION"
+          sha256sum "OmniGlass-OS-${VERSION}-x64-setup.exe" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish to the releases repository
+        shell: bash
+        run: |
+          # The patch notes are release/notes-<version>.md in this repository. A release without them does not go out.
+          if [ ! -s "release/notes-${VERSION}.md" ]; then echo "release/notes-${VERSION}.md is missing or empty: write the patch notes first"; exit 1; fi
+          { cat "release/notes-${VERSION}.md"; printf '\n\n---\nSHA-256: %s\n' "$(cut -d' ' -f1 SHA256SUMS.txt)"; } > release-body.md
+          gh release create "v${VERSION}" "OmniGlass-OS-${VERSION}-x64-setup.exe" latest.json SHA256SUMS.txt \
+            --repo FinTac-Omniglass/omniglass-release --title "OmniGlass OS [${VERSION}]" --notes-file release-body.md
+      - name: Update the releases README and source
+        # The release is already published, so a failure here is a warning, not a failed release. Fix the README by hand then.
+        continue-on-error: true
+        shell: bash
+        run: |
+          git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/FinTac-Omniglass/omniglass-release.git" rel
+          node tools/release/update-readme.mjs rel/README.md "release/notes-${VERSION}.md" "${VERSION}"
+          # The public source (GPL-3.0): source/ is replaced with exactly the files git tracks at this tag, no history.
+          rm -rf rel/source && mkdir rel/source
+          git archive --format=tar HEAD | tar -x -C rel/source
+          printf '%s\n' "${VERSION}" > rel/source/VERSION
+          cd rel
+          git add -A
+          if git diff --cached --quiet; then echo "README and source already show ${VERSION}"; exit 0; fi
+          git -c user.name=gh-ringmaster-adm -c user.email=gh-ringmaster-adm@users.noreply.github.com commit -m "Release ${VERSION}: README and source"
+          git push origin HEAD:main

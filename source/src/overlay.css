@@ -1,0 +1,58 @@
+/* Matches the OmniGlass look on omniglass.org: near-black panels, bronze accent, spaced capitals, mono tags.
+   No web fonts (the app only loads its own files), so the stacks fall back to the closest system faces. */
+:root { color-scheme: dark; --bg:rgba(5,8,13,.9); --panel:rgba(10,16,24,.94); --line:rgba(150,170,195,.22); --bronze:#e88b2e; --bronze-hi:#ffa94d;
+  --text:#e8ecf1; --muted:#8e9db0; --ok:#5fd39a; --warn:#ff6a3d; --caution:#f0b35a; --hi:#ffd9a6;
+  --display:'Chakra Petch','Bahnschrift','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace; }
+html, body { margin:0; background:transparent; overflow:hidden; font:13px/1.35 var(--display); color:var(--text); user-select:none; }
+body { padding:6px; }
+.hidden { display:none; }
+.drawer, .toast { position:relative; background:linear-gradient(180deg, var(--panel), var(--bg)); border:1px solid var(--line); border-radius:10px;
+  box-shadow:0 6px 24px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,217,166,.06); }
+.drawer { padding:10px 12px 8px; }
+.head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 4px; }
+.brand { font-size:13px; font-weight:700; letter-spacing:.22em; text-transform:uppercase; color:var(--bronze-hi); }
+.tag { font:10px var(--mono); letter-spacing:.04em; color:var(--bronze); border:1px solid rgba(232,139,46,.45); border-radius:3px; padding:1px 6px; }
+.rule { height:1px; margin:6px 0 4px; background:linear-gradient(90deg, rgba(232,139,46,.55), rgba(150,170,195,.08)); }
+.keys { font:10px var(--mono); color:var(--muted); margin:6px 0 0; letter-spacing:.04em; }
+ol { list-style:none; margin:0; padding:0; }
+li { padding:5px 0 5px 10px; border-bottom:1px solid rgba(150,170,195,.1); border-left:2px solid var(--line); margin-top:2px; }
+li:last-child { border-bottom:0; }
+.l { font-weight:600; letter-spacing:.03em; } .d { display:block; color:var(--muted); font-size:12px; overflow-wrap:anywhere; }
+li.good, .toast.good { border-left-color:var(--ok); } li.bad, .toast.bad { border-left-color:var(--warn); } li.warn, .toast.warn { border-left-color:var(--caution); }
+li.info { border-left-color:rgba(142,157,176,.45); }
+.good .l { color:var(--ok); } .bad .l { color:var(--warn); } .warn .l { color:var(--caution); }
+.none { color:var(--muted); margin:6px 0 0; font-size:12px; }
+.toasts { display:flex; flex-direction:column; gap:6px; }
+.toast { padding:8px 12px 8px 14px; border-left:3px solid var(--bronze); }
+.toast .l { display:block; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+.toast .d { color:var(--text); font-size:13px; margin-top:2px; }
+.sub { font:700 10px var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--muted); margin:8px 0 2px; }
+#q { width:100%; box-sizing:border-box; margin:6px 0 2px; padding:6px 8px; background:rgba(5,8,13,.9); color:var(--text); border:1px solid var(--line); border-radius:6px; font:13px var(--display); user-select:text; }
+#q:focus { outline:none; border-color:var(--bronze); }
+
+/* rounder geometry (OmniGlass OS v1) */
+.drawer { border-radius:14px; }
+.toast { border-radius:12px; }
+.tag { border-radius:999px; }
+#q { border-radius:8px; }
+
+/* cards and the move-mode editor (OmniGlass OS v1) */
+body { padding:0; }
+#stage { position:relative; width:100vw; height:100vh; }
+.card { position:absolute; box-sizing:border-box; overflow:hidden; }
+.card.drawer { padding:10px 12px 8px; }
+.sub.first { margin-top:0; }
+.chip, .grip, .editbar { display:none; }
+body.editing { background:rgba(5,8,13,.38); }
+.card.editing { outline:2px dashed var(--bronze); outline-offset:-2px; cursor:move; touch-action:none; }
+.card.off { opacity:.35; }
+.card.editing .chip { display:block; position:absolute; top:3px; right:22px; font:700 10px var(--display); letter-spacing:.14em; text-transform:uppercase; color:var(--bronze-hi); background:rgba(5,8,13,.85); padding:1px 6px; border-radius:999px; pointer-events:none; z-index:2; }
+.card.editing .grip { display:block; position:absolute; right:0; bottom:0; width:18px; height:18px; cursor:nwse-resize; z-index:3; background:linear-gradient(135deg, transparent 50%, var(--bronze) 50%); }
+.card.editing * { pointer-events:none; }
+.card.editing .grip { pointer-events:auto; }
+.editbar { position:fixed; top:14px; left:50%; transform:translateX(-50%); z-index:10; flex-wrap:wrap; gap:6px 10px; align-items:center; justify-content:center; max-width:90vw; padding:8px 12px;
+  background:linear-gradient(180deg, var(--panel), var(--bg)); border:1px solid var(--bronze); border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,.6); }
+.editbar:not(.hidden) { display:flex; }
+.editbar .eh { font:700 11px var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--bronze-hi); } .editbar .sm { flex-basis:100%; text-align:center; font:10px var(--mono); letter-spacing:.04em; color:var(--muted); text-transform:none; }
+.editbar button { font:600 12px var(--display); color:var(--text); background:rgba(150,170,195,.12); border:1px solid var(--line); border-radius:8px; padding:4px 10px; cursor:pointer; }
+.editbar button.on, .editbar button.go { border-color:var(--bronze); color:var(--bronze-hi); } .editbar label { font-size:12px; color:var(--muted); display:flex; gap:4px; align-items:center; cursor:pointer; }

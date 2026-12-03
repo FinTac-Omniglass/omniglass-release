@@ -167,13 +167,29 @@ A new look for the whole window: flush panes, sharp corners and a details pane b
 > [!NOTE]
 > The installer is not yet code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway** if the checksum matches.
 
+## Source code
+
+The full source of OmniGlass OS is in the [`source/`](source) folder, updated automatically with every release (the version is in [`source/VERSION`](source/VERSION)).
+
+It is licensed under the **GNU General Public License v3.0** ([`source/LICENSE`](source/LICENSE)): you can read it, build it, change it and share it, as long as anything you share stays open under the same licence. The OmniGlass names and icons, the OmniGlass Prism typeface and Star Citizen content are not covered; see the licence section of [`source/README.md`](source/README.md).
+
+To build it yourself on Windows (needs Node.js and the Rust toolchain for Tauri), from the `source` folder:
+
+```
+npm install
+npm test
+npm run build -- --config "{\"bundle\":{\"createUpdaterArtifacts\":false}}"
+```
+
+Your build is unsigned and won't auto-update; that's expected. Only the official releases here are signed for updates.
+
 <br>
 
 <div align="center">
 
 <sub>FinTac OmniGlass™, OmniGlass OS™ and OmniGlass Prism™ are trademarks of Belpire Interactive. All rights reserved. The ™ symbol marks unregistered trademarks claimed by Belpire Interactive.</sub>
 
-<sub>Thanks to the Smart Citizen project, whose public feature list helped guide what a companion app can do. No code was copied.</sub>
+<sub>Thanks to the Smart Citizen project by Osiris DevWorks, whose public feature list helped guide what a companion app can do. The mission-detail method in Field Notes is adapted from Smart Citizen 3.0.0 under the Apache License 2.0; its licence and notice are kept in <a href="source/third_party/smart-citizen">source/third_party/smart-citizen</a>.</sub>
 
 <sub>Mission data and payout estimates on omniglass.org (TacBoard mission search, Contract rewards) come from <a href="https://sccraftlab.com/missions">SC Crafting Lab</a> by Percewall. Thank you. Trade prices and distances come from <a href="https://uexcorp.space">UEX</a>; ship, item and picture data from the <a href="https://starcitizen.tools">Star Citizen Wiki</a>.</sub>
 

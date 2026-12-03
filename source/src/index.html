@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OmniGlass OS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="instrument.css">
+</head>
+<body>
+  <div class="titlebar" data-tauri-drag-region>
+    <img class="tbMark" src="data:image/png;base64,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" alt="" width="16" height="16" draggable="false" data-tauri-drag-region>
+    <span class="tbTitle" id="tbTitle" data-tauri-drag-region>OMNIGLASS OS</span>
+    <span class="modes" role="radiogroup" aria-label="View">
+      <button id="modeHud" type="button" role="radio" aria-checked="false" title="Shows or hides the HUD drawer over your game. This window stays open; F6 does the same.">In-game HUD</button>
+      <button id="modeLocal" type="button" role="radio" aria-checked="true" title="This window: your events, blueprints, minerals and reputation.">Local engine</button>
+      <button id="modeWeb" type="button" role="radio" aria-checked="false" title="The web companion inside this window, with your local data.">OmniOps web</button>
+    </span>
+    <span class="tbRight">
+      <select id="theme" aria-label="Cockpit theme" title="Cockpit theme"><option value="bureau-amber">Bureau amber</option><option value="polar-ice">Polar ice</option><option value="reactor-phosphor">Reactor phosphor</option><option value="night-ops-red">Night ops red</option><optgroup label="Ship maker MFDs"><option value="drake-hazard">Hazard Orange · Drake</option><option value="aegis-navy">Navy Strike · Aegis</option><option value="origin-gilt">Gilded Graphite · Origin</option><option value="rsi-blue">Roberts Blue · RSI</option><option value="misc-teal">Hullwork Teal · MISC</option><option value="anvil-olive">Olive Drab · Anvil</option><option value="crusader-sky">Cloudline Sky · Crusader</option><option value="argo-utility">Workhorse Yellow · Argo</option><option value="banu-violet">Souli Violet · Banu</option></optgroup></select>
+      <span id="shardPill" class="pill hidden" title="The server shard you are on"></span>
+      <button id="syncPill" class="pill" type="button" aria-expanded="false" aria-controls="drawer" title="Connection, Game.log, game data and link settings">&hellip;</button>
+    </span>
+    <span class="wc">
+      <button id="wMin" type="button" aria-label="Minimise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"/></svg></button>
+      <button id="wMax" type="button" aria-label="Maximise or restore"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
+      <button id="wClose" type="button" aria-label="Close to the tray"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+    </span>
+  </div>
+  <dialog id="updDialog" class="frDialog" aria-labelledby="updTitle">
+    <h2 id="updTitle">A new version is available</h2>
+    <p id="updDlgText" class="hint"></p>
+    <pre id="updNotes" class="updNotes"></pre>
+    <div class="frBar"><button id="updSkip" type="button" class="linkish">Skip this version</button><span></span><button id="updLater" type="button">Later</button><button id="updNow" type="button" class="primary">Install now</button></div>
+  </dialog>
+  <dialog id="frDialog" class="frDialog" aria-labelledby="frTitle">
+    <p id="frCount" class="hint"></p>
+    <h2 id="frTitle"></h2>
+    <p id="frText"></p>
+    <p><button id="frAction" type="button"></button></p>
+    <div id="frDots" class="frDots" aria-hidden="true"></div>
+    <div class="frBar"><button id="frSkip" type="button" class="linkish">Skip</button><span></span><button id="frBack" type="button">Back</button><button id="frNext" type="button" class="primary">Next</button></div>
+  </dialog>
+  <div class="shell">
+  <main class="main" id="main">
+
+  <section class="bar hidden" id="updOffer" role="region" aria-label="New version">
+    <span id="updOfferText" class="hint"></span>
+    <button id="updOfferYes" type="button">Install now</button>
+    <button id="updOfferNo" type="button">Later</button>
+  </section>
+
+  <section class="bar hidden linkNudge" id="linkFirst" role="region" aria-label="Link your profile">
+    <span class="hint"><b>Link this PC to omniglass.org</b> to sync blueprints, contracts and timers.</span>
+    <button id="linkFirstGo" type="button" class="primary">Show my code</button>
+  </section>
+
+  <section id="drawer" class="drawer collapsed" role="dialog" aria-label="Connection">
+    <header class="dHead"><span class="dTitle">Connection</span><span id="syncBadge" class="syncBadge none" title="">&hellip;</span></header>
+    <div class="dRow"><span class="dK">Game.log</span><div id="status" class="status">Starting&hellip;</div></div>
+    <div class="dRow"><span class="dK" id="linkTitle">Link with omniglass.org</span></div>
+    <div class="dRow dCode"><strong id="bgCode" class="linkCode"></strong><button id="bgCopy" type="button" class="primary">Copy</button><button id="bgNew" type="button" class="linkish" title="Makes a new code and signs every paired browser out">New code</button></div>
+    <p class="hint">On omniglass.org: sign in, then Log &amp; Bridge &rsaquo; Desktop Bridge, and enter this code.</p>
+    <div class="dRow dBtns" id="siteBar"><button id="openSite" type="button">Open web companion here</button><button id="openSiteBrowser" type="button">Open in my browser</button></div>
+    <button id="drawerSettings" type="button" class="linkish dMore">All connection settings &rsaquo;</button>
+  </section>
+
+  <div id="paneEvents" class="pane">
+    <div class="teleBar">
+    <section id="summary" class="ribbon" aria-live="polite" aria-label="Today"></section>
+    <section id="shardBar" class="teleShard hidden">
+      <span id="shardNow" class="hint"></span>
+      <input id="shardNote" type="text" maxlength="80" spellcheck="false" autocomplete="off" placeholder="Note, e.g. 30k, elevators broken" aria-label="Note for this shard">
+      <button id="shardBad" type="button">Mark as bad</button>
+    </section>
+    </div>
+    <div class="evGrid">
+    <div class="evMain">
+    <p id="shardList" class="hint"></p>
+    <section class="bar evBar">
+      <input id="evQ" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Filter events" aria-label="Filter events">
+      <span id="evKind" class="seg" role="group" aria-label="Kind of event"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="combat" aria-pressed="false">Combat</button><button type="button" data-kind="contracts" aria-pressed="false">Contracts</button><button type="button" data-kind="transit" aria-pressed="false">Transit</button></span>
+      <select id="evTone" aria-label="Tone"><option value="">Any tone</option><option value="good">Good news</option><option value="warn">Warnings</option><option value="bad">Losses</option><option value="info">Info</option></select>
+      <label class="sq"><input id="evQuiet" type="checkbox" checked> Hide hangar noise</label>
+      <button id="evCopy" type="button">Copy as text</button>
+    </section>
+    <p id="evMsg" class="hint" aria-live="polite"></p>
+    <ol id="events" class="events"></ol>
+    <div id="emptyArt" class="emptyArt"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" aria-hidden="true" fill="none"><rect width="640" height="260" rx="8" fill="#0B1220" /><polygon points="320,148 490,188 320,236 150,188" fill="#1E4E6E" fill-opacity="0.16" stroke="#1E4E6E" stroke-width="1.5" /><line x1="215" y1="180" x2="365" y2="165" stroke="#7FE3F0" stroke-opacity="0.22" stroke-width="3" stroke-linecap="round" /><line x1="235" y1="194" x2="405" y2="177" stroke="#7FE3F0" stroke-opacity="0.16" stroke-width="3" stroke-linecap="round" /><line x1="265" y1="208" x2="425" y2="191" stroke="#7FE3F0" stroke-opacity="0.12" stroke-width="3" stroke-linecap="round" /><polygon points="320,118 420,188 220,188" fill="#7FE3F0" fill-opacity="0.04" /><polygon points="320,34 366,60 366,112 320,138 274,112 274,60" fill="#1E4E6E" stroke="#7FE3F0" stroke-width="2.5" stroke-linejoin="round" /><polygon points="320,34 274,60 295,72 320,58" fill="#7FE3F0" fill-opacity="0.8" /><polygon points="320,58 345,72 345,100 320,114 295,100 295,72" fill="#0B1220" stroke="#7FE3F0" stroke-width="2" stroke-linejoin="round" /><line x1="345" y1="72" x2="366" y2="60" stroke="#F2B84B" stroke-width="3" stroke-linecap="round" /><circle cx="320" cy="86" r="10" fill="#1E4E6E" stroke="#7FE3F0" stroke-width="2" /><circle cx="317.5" cy="83.5" r="3" fill="#F2B84B" /></svg></div>
+    <p id="empty" class="empty">Waiting for events. Start Star Citizen, or point this at an existing Game.log.</p>
+    </div>
+    <aside class="evSide" aria-label="Session">
+      <section class="mfd-panel">
+        <h3 class="sideH">Active timers</h3>
+        <ol id="sideTimers" class="sideList"></ol>
+        <div class="tmPresets" aria-label="Timer presets"><button type="button" data-preset="Keycard printer" data-min="30" title="Red and blue keycard printers: 30-minute cooldown (Star Citizen Wiki)">Keycard 30m</button><button type="button" data-preset="Ruin vault door" data-min="20" title="Ruin Station timer door: shut about 20 minutes, open about 1 (CZ guides)">Ruin vault 20m</button><button type="button" data-preset="Fuse respawn" data-min="5" title="Looted fuses respawn within a few minutes (Star Citizen Wiki); a rough check-back">Fuse 5m</button><button type="button" data-preset="Refinery job" title="Type the time the refinery terminal shows">Refinery&hellip;</button></div>
+        <form class="tmAdd" autocomplete="off"><input id="tmLabel" type="text" maxlength="32" spellcheck="false" placeholder="Custom timer" aria-label="Timer label"><input id="tmTime" type="text" maxlength="20" spellcheck="false" placeholder="2h 10m" aria-label="Time"><button id="tmStart" type="submit">Start</button></form>
+        <p id="tmMsg" class="hint" aria-live="polite"></p>
+        <ol id="tmList" hidden></ol>
+      </section>
+      <section class="mfd-panel opsTools">
+        <h3 class="sideH">Live ops tools</h3>
+        <p id="opsHint" class="hint">Link this PC to use Wallet, Squad and Supply Run.</p>
+      <details id="wlBox" class="dev hidden">
+      <summary>Wallet</summary>
+      <p class="hint">Type the aUEC balance shown in your mobiGlas. It is saved to your omniglass.org profile (Economy ledger › Wallet check), where anything the ledger missed is added as untracked spending, so Spent stays right without opening the website.</p>
+      <form id="wlForm" class="bar" autocomplete="off"><input id="wlInput" type="text" inputmode="numeric" maxlength="20" placeholder="Balance now, e.g. 1,234,567" aria-label="Balance now"><button id="wlGo" type="submit">Save balance</button></form>
+      <label class="hint"><input id="wlShots" type="checkbox"> Read my mobiGlas screenshots (the game's screenshot key): the wallet balance, the contract you have open on the Contracts screen, and your rank on the Reputation › Career screen. Read on this PC only; your name and the rest of the screen are never kept.</label>
+      <button id="wlShotsAgain" class="btn" type="button">Read the last 7 days again</button>
+      <div id="wlShotState" class="hint" aria-live="polite"></div>
+      <div id="wlMsg" class="hint" aria-live="polite"></div>
+      <p id="wlNow"></p>
+      <p id="wlSpent" class="hint"></p>
+    </details>
+      <details id="sqBox" class="dev hidden">
+      <summary>Squad &amp; pins</summary>
+      <p class="hint">Squad transponder (opt-in): everyone with the same code sees each other's Discord name, shard, the place the game last announced and session kills/deaths. This app updates it every minute while linked; the website shows the same squad. Pins are your saved places, synced with omniglass.org.</p>
+      <section class="bar" id="sqJoinBar"><input id="sqInput" type="text" maxlength="8" placeholder="Squad code, e.g. BF9-4AX" spellcheck="false" autocomplete="off" aria-label="Squad code"><button id="sqJoin" type="button">Join</button><button id="sqMake" type="button">Make a code</button></section>
+      <section class="bar hidden" id="sqInBar"><strong id="sqCode"></strong><button id="sqCopy" type="button">Copy code</button><button id="sqLeave" type="button">Leave</button></section>
+      <div id="sqMsg" class="hint" aria-live="polite"></div>
+      <ul id="sqList" class="sqList"></ul>
+      <div class="sub">Location pins</div>
+      <section class="bar"><input id="pinInput" type="text" list="pinPlaces" placeholder="Pin a location, e.g. Port Tressler" autocomplete="off" aria-label="Location to pin"><datalist id="pinPlaces"></datalist><button id="pinGo" type="button">Pin</button></section>
+      <div id="pinHere" class="hint"></div>
+      <ul id="pinList" class="sqList"></ul>
+    </details>
+      <details id="lwBox" class="dev hidden">
+      <summary>Supply Run</summary>
+      <p class="hint">Your omniglass.org shopping list, still to buy, by shop. An open omniglass.org page with the Desktop Bridge connected hands it over straight away; signed in, it is also read from your profile. It shows on the overlay too (Supply Run card).</p>
+      <section class="bar"><button id="lwRefresh" type="button">Refresh</button><span id="lwState" class="hint" aria-live="polite"></span></section>
+      <div id="lwList"></div>
+    </details>
+      </section>
+      <section class="mfd-panel">
+        <h3 class="sideH">Watchlist</h3>
+        <ol id="sideWatch" class="sideList"></ol>
+        <p class="hint jump"><button type="button" class="linkish" data-goto="tabBp">Blueprints</button> <button type="button" class="linkish" data-goto="tabMin">Minerals</button></p>
+      </section>
+    </aside>
+    </div>
+  </div>
+
+  <div id="paneBp" class="pane hidden">
+    <section class="bar wsBar">
+      <input id="bpQ" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Search blueprints" aria-label="Search blueprints">
+      <span id="bpSeg" class="seg" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="own" aria-pressed="false">Owned</button><button type="button" data-f="not" aria-pressed="false">Missing</button><button type="button" data-f="only" aria-pressed="false">Contract rewards</button></span>
+      <select id="bpType" aria-label="Type"></select>
+      <select id="bpGrade" aria-label="Grade"></select>
+      <span id="bpCount" class="count"></span>
+      <button id="bpBackupBtn" type="button" aria-expanded="false" aria-controls="bpBackup" title="Export, import and back up my blueprints">&#8645; Backup</button>
+    </section>
+    <div class="fileHid"><input id="bpOwn" type="checkbox"><input id="bpNot" type="checkbox"><input id="bpOnly" type="checkbox"></div>
+    <details class="dev bpBackup" id="bpBackup">
+      <summary>Export, import and back up my blueprints</summary>
+      <section class="bar">
+        <button id="bpExpJson" type="button">Export JSON</button>
+        <button id="bpExpCsv" type="button">Export CSV</button>
+        <input id="bpFile" class="fileHid" type="file" accept=".json,.csv,.txt" aria-label="Choose a file to import"><button id="bpPick" type="button">Choose file</button>
+        <button id="bpImport" type="button">Import</button>
+      </section>
+      <textarea id="bpText" rows="6" spellcheck="false" aria-label="Blueprint list" placeholder="Export puts the list here. To import, paste a list here (or choose a file) and press Import. Imports only add; nothing is removed."></textarea>
+      <p id="bpShareMsg" class="hint" aria-live="polite"></p>
+    </details>
+    <p id="bpMsg" class="hint" aria-live="polite"></p>
+    <p id="bpEmpty" class="empty">No blueprint data yet. It downloads on start; use &ldquo;Refresh game data&rdquo; in Settings if this stays empty.</p>
+    <div class="split s58">
+      <div id="bpList" class="wsPane"></div>
+      <aside id="bpInspect" class="wsPane inspect" aria-live="polite" aria-label="Blueprint details"></aside>
+    </div>
+  </div>
+
+  <div id="paneMin" class="pane hidden">
+    <section class="bar wsBar">
+      <input id="minQ" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Filter minerals" aria-label="Filter minerals">
+      <div id="minTools" class="toolChips hidden"><span id="minGroups" class="seg" role="group" aria-label="Show"></span><span id="minSort" class="seg" role="group" aria-label="Sort by"></span></div>
+      <span id="minCount" class="count"></span>
+    </section>
+    <p id="minMsg" class="hint" aria-live="polite"></p>
+    <p id="minEmpty" class="empty">No mining data yet. It downloads on start; use &ldquo;Refresh game data&rdquo; in Settings if this stays empty.</p>
+    <div class="split s56">
+      <div id="minList" class="wsPane"></div>
+      <aside id="minInspect" class="wsPane inspect" aria-live="polite" aria-label="Mineral details"></aside>
+    </div>
+  </div>
+
+  <div id="paneRep" class="pane hidden">
+    <section class="bar wsBar hidden" id="repTools">
+      <input id="repQ" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Filter factions" aria-label="Filter factions">
+      <span id="repChips" class="seg" role="group" aria-label="Show"></span>
+      <label class="hidden"><input id="repUnlocks" type="checkbox"> Has blueprint unlocks</label>
+      <span id="repFilterNote" class="count"></span>
+      <span id="repBuild" class="count"></span>
+    </section>
+    <p id="repEmpty" class="empty">No reputation data yet. It downloads on start; use &ldquo;Refresh game data&rdquo; in Settings if this stays empty.</p>
+    <div class="split s60">
+      <div id="repList" class="wsPane"></div>
+      <aside id="repInspect" class="wsPane inspect" aria-live="polite" aria-label="Faction details"></aside>
+    </div>
+  </div>
+
+  <div id="paneSet" class="pane hidden">
+   <div class="setWrap">
+    <h2 class="setH">Settings</h2>
+   <div class="setSplit">
+   <div class="setLeft">
+
+    <section class="setCard" id="link" data-grp="sync">
+      <h3 class="cardH">Link with omniglass.org</h3>
+      <p id="linkState" class="linkState" aria-live="polite"></p>
+      <p id="linkHelp" class="hint">Your pairing code is in the connection menu (the status pill, top right).</p>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Website can connect</span><span class="setRowS">omniglass.org on this PC only (127.0.0.1)</span></div><div class="setRowC"><label class="switch"><input id="bgOn" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Website can connect</span></label></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Send to my profile</span><span class="setRowS">Events sync to every device</span></div><div class="setRowC"><label class="switch"><input id="linkSync" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Send to my profile</span></label></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Include combat</span><span class="setRowS">Kills, ships lost, deaths</span></div><div class="setRowC"><label class="switch"><input id="linkCombat" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Include combat</span></label></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Skip test servers</span><span class="setRowS">PTU events show here but are not sent</span></div><div class="setRowC"><label class="switch"><input id="skipTest" type="checkbox" checked><span class="knob" aria-hidden="true"></span><span class="sr">Skip test servers</span></label></div></div>
+      <p class="hint"><span id="envState"></span> <span id="bgCount"></span></p>
+      <div id="linkMsg" class="hint"></div>
+      <p id="bgMsg" class="hint" aria-live="polite"></p>
+      <div id="wishState" class="hint" aria-live="polite"></div>
+      <details class="dev linkHow">
+      <summary>How this works</summary>
+      <p class="hint">This app listens on this PC only (127.0.0.1, port 47841) and accepts only connections that come from omniglass.org. A browser must give the pairing code the first time it connects; after that it remembers this PC. Over that connection the website can read what this window already shows (blueprints you own, the ranks you chose, your recent events, shard and combat totals), ask this app to add or remove a blueprint on your Watching list, and, when you are signed in, hand this app a one-time code that links this PC to your profile. It can do nothing else: no files, no settings, no game access. New code signs every paired browser out. Your browser may ask whether to allow this site to reach devices on your PC. With &ldquo;Send to my profile&rdquo; on, this app sends your blueprints, contracts, mission results and (unless you untick it) combat to your profile. Other players&rsquo; names are never sent.</p>
+      </details>
+      <details class="dev linkHow" id="linkOut">
+      <summary>Link with a profile code instead</summary>
+      <p class="hint">Only if you cannot use the pairing code above: on omniglass.org choose &ldquo;Link a device&rdquo; under Desktop Bridge and type the code it shows here.</p>
+      <section class="bar"><input id="linkCode" type="text" maxlength="12" placeholder="K7QM-2XPD" spellcheck="false" autocomplete="off" aria-label="Profile code"><button id="linkGo" type="button">Link</button></section>
+      </details>
+    </section>
+
+    <section class="setCard" data-grp="sync">
+      <h3 class="cardH">Scan historical logs</h3>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Scan history</span><span class="setRowS">Owned blueprints from archived logs</span></div><div class="setRowC"><button id="scanAll" type="button" class="primary">Scan history</button></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Re-read processed logs</span><span class="setRowS">Use if something is missing</span></div><div class="setRowC"><label class="switch"><input id="scanAgain" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Re-read processed logs</span></label></div></div>
+      <p id="oldMsg" class="hint" aria-live="polite"></p>
+      <p id="histMsg" class="hint" aria-live="polite"></p>
+      <div class="hidden" id="oldLogBox"><button id="oldGo" type="button">Scan my older logs</button><button id="oldAll" type="button">Read every log again</button><button id="histGo" type="button">Read my history and sync</button><button id="histAll" type="button">Read all history again</button></div>
+    </section>
+
+
+
+    <p class="hint setCard setNote" data-grp="sync">Wallet, Squad &amp; pins and Supply Run are now on the <button type="button" class="linkish" data-goto="tabEvents">Events</button> tab.</p>
+
+    <section class="setCard" data-grp="files">
+      <h3 class="cardH">Game files</h3>
+      <div class="setRow wide"><div class="setRowL"><span class="setRowT">Game.log</span><span class="setRowS">The file this app reads</span></div><div class="setRowC"><input id="path" type="text" spellcheck="false" autocomplete="off" aria-label="Game.log path"><button id="apply" type="button">Use this file</button><button id="reread" type="button" title="Read the whole log again from the top">Read again</button></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Game data</span><span class="setRowS">Blueprints, reputation and mining data for</span></div><div class="setRowC"><select id="dataChannel" aria-label="Game channel"><option value="live">LIVE</option><option value="ptu">PTU</option></select><button id="dataRefresh" type="button" title="Downloads the newest blueprint, reputation and mining data for the channel picked here">Refresh game data</button></div></div>
+      <p class="hint"><span id="dataState" aria-live="polite">Checking for game data&hellip;</span> <span id="installState" aria-live="polite"></span></p>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Watch log of</span><span class="setRowS">Which install’s Game.log to read</span></div><div class="setRowC"><select id="watchInstall" aria-label="Which install's Game.log to read"></select></div></div>
+      <h3 class="setS hidden" data-dev>Game data</h3>
+    <details class="dev hidden" id="dataBox" data-dev open>
+      <summary>Import game data from a folder</summary>
+      <p class="hint">Loads the files the extractor writes (reputation ladders, blueprints and weapon stats) into this app. Type the folder that holds them, for example the out\live folder of the desktop repo, and press Import. Field Notes needs the blueprint and weapon files.</p>
+      <section class="bar">
+        <label for="repDir">Data folder</label>
+        <input id="repDir" type="text" spellcheck="false" autocomplete="off" placeholder="The out folder with factions.json">
+        <button id="repImport" type="button">Import</button>
+      </section>
+      <p id="repMsg" class="hint" aria-live="polite"></p>
+    </details>
+  <details class="dev hidden" id="p4kBox" data-dev open>
+    <summary>Check that this app can read my game files</summary>
+    <p class="hint">Opens your own Data.p4k for reading (nothing is written or sent), pulls out the game's English text file, checks it against the game's checksum and reports how long it took. This is the first step before any feature that reads your install.</p>
+    <section class="bar"><button id="p4kGo" type="button">Run the check</button></section>
+    <p id="p4kMsg" class="hint" aria-live="polite"></p>
+  </details>
+    </section>
+
+    <section class="setCard" data-grp="files" id="backupBox">
+      <h3 class="cardH">Back up or restore my settings</h3>
+      <p class="hint">Blueprints, watch list, ranks, window settings. Never your link.</p>
+    <section class="bar">
+      <button id="bkMake" type="button">Export backup .json</button>
+      <button id="bkPick" type="button">Import backup .json</button>
+      <input id="bkFile" class="fileHid" type="file" accept=".json,.txt" aria-label="Choose a backup file">
+    </section>
+    <details class="dev">
+      <summary>Paste raw backup JSON</summary>
+    <textarea id="bkText" rows="5" spellcheck="false" aria-label="Settings backup" placeholder="A backup appears here and is copied. To restore, paste one here (or choose a file) and press Restore. It holds your owned blueprints, watch list, chosen ranks and window settings. Your profile link is never included."></textarea>
+      <section class="bar"><button id="bkRestore" type="button">Restore from this text</button></section>
+    </details>
+    <p id="bkMsg" class="hint" aria-live="polite"></p>
+    </section>
+
+    <details class="setCard setAdv" data-grp="files" id="upBox">
+      <summary class="cardH">Repair tools: borderless window and shader cache</summary>
+      <h4 class="subS">Borderless window</h4>
+      <p class="hint">Sets r_Fullscreen = 0 and r_FullscreenWindow = 1 in this channel's user.cfg so the game runs borderless and OmniGlass can stay on top of it. Only those two lines change; their old values are saved and "Put back" restores just those two. It never writes while the game is running.</p>
+      <section class="bar"><button id="upBorderOn" type="button">Set borderless</button><button id="upBorderOff" type="button">Put back</button></section>
+      <p id="upBorderState" class="hint" aria-live="polite"></p>
+      <h4 class="subS">Shader cache</h4>
+      <p class="hint">Empties the shader caches of one game build (the folders called shaders and vulkanshadercache under %LOCALAPPDATA%\Star Citizen). This cannot be undone and makes the next start slow, so only do it if the game is running very poorly, for example after a patch. It never runs while the game is open.</p>
+      <div id="upShaders"></div>
+      <p id="upMsg" class="hint" aria-live="polite"></p>
+    </details>
+
+    <section class="setCard" data-grp="fn" id="fnBox">
+      <h3 class="cardH">In-game text (Field Notes)</h3>
+      <p class="hint">Adds owned-blueprint marks, reputation and stats to the game’s own text. Off until you link or switch it on; your original files are saved first.</p>
+      <p id="fnForced" class="hint hidden">While this PC is linked, Field Notes is always on and rewrites itself when your data or the game changes (never while the game runs). Unlink to change these switches.</p>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Apply Field Notes to my game</span><span class="setRowS">Restart the game to see changes</span></div><div class="setRowC"><label class="switch"><input id="fnOn" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Apply Field Notes to my game</span></label></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Update automatically</span><span class="setRowS">Only while the game is closed</span></div><div class="setRowC"><label class="switch"><input id="fnAuto" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Update automatically</span></label></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">What to add</span></div><div class="setRowC fnCats sqGrid"><label><input id="fnMarks" type="checkbox" checked> Reputation on titles</label> <label><input id="fnDetail" type="checkbox" checked> Mission detail</label> <label><input id="fnStats" type="checkbox" checked> Weapon stats</label> <label title="Shields, coolers, power plants and quantum drives: the game's own base numbers."><input id="fnComp" type="checkbox" checked> Ship component stats</label> <label title="Shown where the game data gives one clear amount."><input id="fnRep" type="checkbox" checked> Reputation</label> <label title="Uses the game's own text styles for labels and tags. On by default. If a contract title ever shows raw tags such as &lt;EM1&gt;, switch this off and apply again."><input id="fnColors" type="checkbox" checked> Colours</label></div></div>
+      <div class="cardFoot"><button id="fnApply" type="button" class="primary" disabled>Apply to Star Citizen</button><button id="fnPreview" type="button" disabled>Preview changes</button><button id="fnRollback" type="button" class="danger" disabled>Restore original</button></div>
+      <p id="fnState" class="hint" aria-live="polite"></p>
+      <p id="fnMsg" class="hint" aria-live="polite"></p>
+      <details class="how" id="fnCustom">
+        <summary>Customize formatting</summary>
+        <div class="fnFmtBox bar"><label title="The game only understands four text styles; on the contracts screen one is blue and one is an underline. Pick how labels and new tags are highlighted."><select id="fnGold" aria-label="Highlight style"><option value="EM4" selected>Highlight: blue</option><option value="EM3">Highlight: underline</option><option value="plain">Highlight: none</option></select></label> <label title="Adds one line to each contract showing the four styles as the game draws them. Switch it off when you are done."><input id="fnColourSample" type="checkbox"> Colour sample line</label></div>
+        <section class="bar"><label>Label on added lines <input id="fnLabModule" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label> <label>Owned tag <input id="fnLabOwned" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label> <label>New tag <input id="fnLabNew" type="text" maxlength="24" autocomplete="off" spellcheck="false"></label> <button id="fnLabReset" type="button">Reset names</button></section>
+        <p class="hint">These three names appear in the game’s text. Press Preview or Apply to use a new name.</p>
+      </details>
+      <p class="hint credit">Mission details follow the method of <b>Smart Citizen</b> by Osiris DevWorks, used under the Apache License 2.0. Thank you.</p>
+    </section>
+
+    <section class="setCard" data-grp="hud" id="glassBox">
+      <h3 class="cardH">HUD overlay</h3>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Window glass</span><span class="setRowS">How see-through this window is</span></div><div class="setRowC"><input id="glass" type="range" min="0" max="90" step="5" value="50" aria-label="See-through"><span id="glassVal" class="hint"></span></div></div>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Cockpit chirps</span><span class="setRowS">Tones for timers, watched blueprints, flagged shards</span></div><div class="setRowC"><label class="switch"><input id="chirpOn" type="checkbox" checked><span class="knob" aria-hidden="true"></span><span class="sr">Cockpit chirps</span></label></div></div>
+    </section>
+
+    <section class="setCard" data-grp="about" id="updBox">
+      <h3 class="cardH">About OmniGlass OS</h3>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Version</span><span class="setRowS">Checked at start and every six hours</span></div><div class="setRowC"><span id="updCurrent" class="hint"></span><button id="updCheck" type="button" class="primary">Check for a new version</button><button id="updInstall" type="button" class="primary hidden">Install</button></div></div>
+      <p id="updMsg" class="hint" aria-live="polite"></p>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Help</span></div><div class="setRowC"><button id="frReopen" type="button">First-run guide</button><button id="rpGo" type="button">Report a problem</button><span id="rpMsg" aria-live="polite"></span></div></div>
+      <textarea id="rpText" rows="9" readonly hidden aria-label="Problem report"></textarea>
+    </section>
+   </div>
+   <aside class="setRight" aria-label="Status and preview">
+    <section class="setCard" data-grp="sync" id="diagBox">
+      <h3 class="cardH">Live sync &amp; bridge</h3>
+      <dl class="kv">
+        <dt>Profile</dt><dd id="dgLink">&hellip;</dd>
+        <dt>Sync</dt><dd id="dgSync">&hellip;</dd>
+        <dt>Game.log</dt><dd id="dgLog">&hellip;</dd>
+        <dt>Bridge</dt><dd id="dgBridge">&hellip;</dd>
+        <dt>Shopping list</dt><dd id="dgWish">&hellip;</dd>
+      </dl>
+      <div class="cardFoot"><button id="linkOff" type="button" class="danger hidden">Unlink this PC</button></div>
+    </section>
+    <details class="setCard setAdv" data-grp="sync" id="scmdbBox">
+      <summary class="cardH">Advanced: scmdb live sync</summary>
+      <p class="hint">Optional. scmdb can send each blueprint you mark as owned straight to this app, through a secret address on this PC only (127.0.0.1). Blueprints are only ever added.</p>
+      <section class="bar">
+        <label><input id="sdOn" type="checkbox"> Listen for scmdb</label>
+        <button id="sdNew" type="button">Make a new secret</button>
+        <button id="sdCopy" type="button">Copy address</button>
+      </section>
+      <input id="sdUrl" type="text" readonly spellcheck="false" aria-label="Address to paste into scmdb sync settings" placeholder="Switch it on to get the address">
+      <p id="sdCount" class="hint" aria-live="polite"></p>
+      <p id="sdMsg" class="hint" aria-live="polite"></p>
+    </details>
+
+    <section class="setCard" data-grp="files" id="snapBox">
+      <h3 class="cardH">Install snapshot</h3>
+      <dl class="kv">
+        <dt>Game data</dt><dd id="dgData">&hellip;</dd>
+        <dt>Install</dt><dd id="dgInstall">&hellip;</dd>
+        <dt>Game.log</dt><dd id="dgLog2">&hellip;</dd>
+      </dl>
+    </section>
+    <section class="setCard" data-grp="files" id="kbBox">
+      <h3 class="cardH">Key binding vault</h3>
+      <p class="hint">Copies your key bindings into this app’s folder so a patch can’t cost you your setup.</p>
+      <section class="bar"><button id="kbBackup" type="button" class="primary">Back up key bindings</button></section>
+      <p id="kbState" class="hint" aria-live="polite"></p>
+      <div id="kbList"></div>
+      <p id="kbMsg" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="setCard" data-grp="fn" id="fnPrevBox">
+      <h3 class="cardH">Live preview</h3>
+      <p id="fnPrevHint" class="hint">Lines the game would show, from your own game text. Changes as you tick boxes. Nothing is written.</p>
+        <pre id="fnSample" class="fnSample hidden"></pre>
+    </section>
+
+    <section class="setCard" data-grp="hud" id="hudPrevBox">
+      <h3 class="cardH">HUD layout &amp; hotkeys</h3>
+      <div id="hudCanvas" class="hudCanvas" role="img" aria-label="Where your HUD cards sit over the game"><span class="hcGame">Star Citizen</span></div>
+      <p id="hudCanvasNote" class="hint"></p>
+      <ul class="keys">
+        <li><kbd class="keycap">F5</kbd><kbd class="keycap">F3</kbd><span>Open or hide this window</span></li>
+        <li><kbd class="keycap">F6</kbd><span>Show or hide the HUD overlay</span></li>
+        <li><kbd class="keycap">F7</kbd><span>Move the HUD cards</span></li>
+        <li><kbd class="keycap">F8</kbd><span>Search</span></li>
+      </ul>
+      <p id="hkState" class="hint" aria-live="polite"></p>
+    </section>
+
+    <section class="setCard" data-grp="about" id="legalBox">
+      <h3 class="cardH">Read-only safety &amp; credits</h3>
+      <p class="hint">Reads your Game.log and game files on this PC only; it never touches the game itself. While linked, it sends blueprints, contracts, missions, awarded aUEC and (unless you untick it) combat to your profile; other players&rsquo; names are never sent. OmniGlass OS&trade; is an unofficial Star Citizen fan project, not affiliated with Cloud Imperium Games. <a href="https://omniglass.org/privacy.html" target="_blank" rel="noopener">Privacy</a> &middot; <a href="https://omniglass.org/terms.html" target="_blank" rel="noopener">Terms</a></p>
+      <p class="hint">Mission details follow the method of <b>Smart Citizen</b> by Osiris DevWorks, used under the Apache License 2.0.</p>
+      <div class="legal">
+    <p class="hint small">FinTac OmniGlass&trade;, OmniGlass OS&trade; and OmniGlass Prism&trade; are trademarks of Belpire Interactive. All rights reserved. The &trade; symbol marks unregistered trademarks claimed by Belpire Interactive.</p>
+    <p class="hint small">OmniGlass is an unofficial Star Citizen fan project. It is not affiliated with, endorsed by or sponsored by Cloud Imperium Games or Roberts Space Industries. Star Citizen&reg;, Roberts Space Industries&reg; and Cloud Imperium&reg; are registered trademarks of Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. All game content and materials are the property of their respective owners.</p>
+      </div>
+    </section>
+   </aside>
+   </div>
+   </div>
+  </div>
+  </main>
+  <nav id="dock" class="dock" role="tablist" aria-label="Sections">
+    <div class="dock-tabs">
+      <button id="tabEvents" type="button" role="tab" aria-selected="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.5-6 5 12 2.5-6H21" stroke-linecap="square" stroke-linejoin="miter"/></svg><span>Events</span></button>
+      <button id="tabBp" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span>Blueprints</span></button>
+      <button id="tabMin" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 7-7 13L5 9l7-7z"/><path d="M5 9h14M12 2l-2.5 7L12 22l2.5-13L12 2z"/></svg><span>Minerals</span></button>
+      <button id="tabRep" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v9l-7 7-7-7V4z"/><path d="M9 9.5l3-2 3 2M8 13l4-2.5 4 2.5"/></svg><span>Reputation</span></button>
+      <button id="tabSet" type="button" role="tab" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><rect x="14" y="5" width="4" height="4"/><rect x="7" y="10" width="4" height="4"/><rect x="16" y="15" width="4" height="4"/></svg><span>Settings</span></button>
+      <button id="tabWeb" type="button" title="Open the web companion inside this window"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 2.6 2.8 15.4 0 18M12 3c-2.8 2.6-2.8 15.4 0 18"/></svg><span>Web</span></button>
+    </div>
+  </nav>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

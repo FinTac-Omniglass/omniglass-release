@@ -1,0 +1,18 @@
+{
+  "name": "omniglass-desktop",
+  "version": "1.5.0",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "type": "module",
+  "description": "OmniGlass Desktop: reads Game.log and the screen only. No game memory access, no input sending, no game-file edits.",
+  "scripts": {
+    "test": "node --test",
+    "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
+    "tauri": "tauri",
+    "dev": "tauri dev --config src-tauri/tauri.dev.conf.json",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

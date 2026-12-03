@@ -1,0 +1,16 @@
+samples/
+*.log
+node_modules/
+target/
+dist/
+src-tauri/gen/
+
+# extracted game data stays out of git
+out/
+
+# local helper scripts and release files (not part of the app)
+apply-*.mjs
+OmniGlass-Desktop-*.exe
+release-notes-*.md
+latest.json
+*.exe.sig
