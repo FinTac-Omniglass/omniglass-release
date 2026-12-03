@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>OmniGlass Overlay</title>
+  <link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+  <div id="stage">
+    <div id="feedCard" class="card drawer hidden" aria-live="polite">
+      <div class="head"><span class="brand">OmniGlass</span><span class="tag">sys://ops.feed</span></div>
+      <div class="rule"></div>
+      <div id="searchBox" class="hidden">
+        <input id="q" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Search a blueprint or mineral" aria-label="Search">
+        <ol id="resultLines"></ol>
+        <p id="noResults" class="none hidden">Nothing found.</p>
+        <p class="keys">ENTER PINS THE TOP RESULT · ESC CLOSES</p>
+      </div>
+      <div class="sub">Recent</div>
+      <ol id="lines"></ol>
+      <p id="none" class="none">Nothing yet this session.</p>
+      <p class="keys">F6 CLOSE · F8 SEARCH · F7 MOVE CARDS</p>
+    </div>
+    <div id="watchCard" class="card drawer hidden" aria-live="polite">
+      <div class="sub first">Watching</div>
+      <ol id="watchLines"></ol>
+    </div>
+    <div id="toastsCard" class="card toasts hidden" aria-live="polite"></div>
+    <div id="ledgerCard" class="card drawer hidden"><div class="sub first">This session</div><ol id="ledgerLines"></ol></div>
+    <div id="timersCard" class="card drawer hidden"><div class="sub first">Timers</div><ol id="timerLines"></ol></div>
+    <div id="squadCard" class="card drawer hidden"><div class="sub first" id="squadHead">Squad</div><ol id="squadLines"></ol><div class="sub">Pins</div><ol id="pinLines"></ol></div>
+    <div id="supplyCard" class="card drawer hidden"><div class="sub first" id="supplyHead">Supply Run</div><ol id="supplyLines"></ol></div>
+    <div id="editBar" class="editbar hidden">
+      <span class="eh">Move cards</span>
+      <button type="button" data-l="flying">Flying</button><button type="button" data-l="foot">On foot</button>
+      <label><input type="checkbox" data-c="feed"> Recent</label><label><input type="checkbox" data-c="watch"> Watching</label><label><input type="checkbox" data-c="toasts"> Alerts</label><label><input type="checkbox" data-c="ledger"> Session</label><label><input type="checkbox" data-c="timers"> Timers</label><label><input type="checkbox" data-c="squad"> Squad &amp; pins</label><label><input type="checkbox" data-c="supply"> Supply Run</label>
+      <button type="button" id="eReset">Reset layout</button><button type="button" id="eDone" class="go">Done</button>
+      <span class="eh sm">Drag a card to move it, drag its corner to resize. Esc also finishes.</span>
+    </div>
+  </div>
+  <script type="module" src="overlay/main.js"></script>
+</body>
+</html>
