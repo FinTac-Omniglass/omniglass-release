@@ -12,11 +12,11 @@ OmniGlass OS is free software: you can redistribute it and/or modify it under th
 version 3, as published by the Free Software Foundation (see `LICENSE`). It is distributed in the hope that it will be
 useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
-Copyright (C) 2026 Belpire Interactive.
+Copyright (C) 2026 N & K Services DBA.
 
 Not covered by the licence:
 
-- **Names and marks.** "FinTac OmniGlass", "OmniGlass OS" and "OmniGlass Prism" are trademarks of Belpire Interactive. A fork
+- **Names and marks.** "FinTac OmniGlass", "OmniGlass OS" and "OmniGlass Prism" are trademarks of N & K Services DBA. A fork
   must use its own name and icon.
 - **The OmniGlass Prism typeface** is not in this repository and is not licensed for redistribution.
 - **Star Citizen content.** Star Citizen, its game data, names and artwork belong to Cloud Imperium Games. This is an

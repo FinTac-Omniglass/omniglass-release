@@ -158,7 +158,7 @@ Your build is unsigned and won't auto-update; that's expected. Only the official
 
 <div align="center">
 
-<sub>FinTac OmniGlass™, OmniGlass OS™ and OmniGlass Prism™ are trademarks of Belpire Interactive. All rights reserved. The ™ symbol marks unregistered trademarks claimed by Belpire Interactive.</sub>
+<sub>FinTac OmniGlass™, OmniGlass OS™ and OmniGlass Prism™ are trademarks of N & K Services DBA. All rights reserved. The ™ symbol marks unregistered trademarks claimed by N & K Services DBA.</sub>
 
 <sub>Thanks to the Smart Citizen project by Osiris DevWorks, whose public feature list helped guide what a companion app can do. The mission-detail method in Field Notes is adapted from Smart Citizen 3.0.0 under the Apache License 2.0; its licence and notice are kept in <a href="source/third_party/smart-citizen">source/third_party/smart-citizen</a>.</sub>
 
