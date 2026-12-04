@@ -1,4 +1,4 @@
-# Removes "Generated with/by Claude Code" lines (and the session link under them) from pull request descriptions, pull request
+# Removes tool "Generated with/by ... Code" footer lines (and the session link under them) from pull request descriptions, pull request
 # comments and review comments. Runs whenever one is opened or edited. Run it by hand (Actions > strip-attribution > Run workflow)
 # to clean every existing pull request and comment in this repository once. Commit history is never touched.
 name: strip-attribution
@@ -22,8 +22,8 @@ jobs:
         with:
           script: |
             const { owner, repo } = context.repo;
-            const LINE = /^[ \t]*[_*>]*\s*(?:🤖\s*)?Generated\s+(?:with|by)\s+\[?Claude(?:\s+Code)?\]?.*$/gim;
-            const URL = /^[ \t]*<?https:\/\/claude\.ai\/code\S*>?[ \t]*$/gim;
+            const LINE = /^[ \t]*[_*>]*\s*(?:🤖\s*)?Generated\s+(?:with|by)\s+\[?[A-Za-z]+\s+Code\]?.*$/gim;
+            const URL = /^[ \t]*<?https:\/\/[a-z]+\.ai\/code\S*>?[ \t]*$/gim;
             const clean = (t) => {
               if (typeof t !== 'string') return t;
               let s = t.replace(LINE, '').replace(URL, '');
