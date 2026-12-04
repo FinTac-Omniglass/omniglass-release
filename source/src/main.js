@@ -34,6 +34,7 @@ import { searchElements } from './mining/model.js';
 import { filterEvents, eventsToText } from './events/filter.js';
 import { isNoop, foldRepeats, humanShard, kindOf, hideNoise } from './events/tidy.js';
 import { initSettingsTabs } from './settingsTabs.js';
+import { PLAY_KEY, playDoneKey, stampOf, sessionFrom, parsePlay, serializePlay, addSession, totals as playTotals, hoursText, sessionEvent, parsePlayDone } from './playtime/model.js';
 import { parseConfig, serializeConfig, makeToken, sinkUrl, createSinkReader } from './scmdb/sink.js';
 import { envOf, isTestEnv, envLabel, parseSkipTest } from './events/env.js';
 import { namesFromFiles, doneKey, parseDone } from './blueprints/backlogs.js';
@@ -55,6 +56,12 @@ const $ = (id) => document.getElementById(id);
 let parser = createParser();
 let events = [];
 let queued = false;
+// Time played (see playtime/model.js): declared up here because the Events ribbon draws it.
+let playMap = parsePlay((() => { try { return localStorage.getItem(PLAY_KEY); } catch { return null; } })());
+const savePlay = () => { try { localStorage.setItem(PLAY_KEY, serializePlay(playMap)); } catch { /* storage full */ } };
+const liveLog = { first: '', last: '', sentMin: 0 };
+// Sessions are only sent once the website has said it takes them (an older server would refuse the whole batch).
+let serverTakesSessions = (() => { try { return localStorage.getItem('og.playtime.server') === '1'; } catch { return false; } })();
 let evKind = ''; // Events filter group: '', combat, contracts or transit
 let snapTimer = null, lastSnap = null; // declared before the panels start: they call sendSnapshot while the app is still starting
 const link = await initLinkPanel({ invoke, getEvents: () => events });
@@ -128,6 +135,7 @@ async function syncDown(st) {
 
 async function refreshWishlist() {
   const st = await link.state().catch(() => ({ ok: false }));
+  if (st.ok && (st.accepts || []).includes('session') && !serverTakesSessions) { serverTakesSessions = true; try { localStorage.setItem('og.playtime.server', '1'); } catch { /* storage blocked */ } sendSessions(); }
   await syncDown(st);
   syncUp();
   const r = st.ok ? { ok: true, names: st.wishlist, message: '' } : await link.wishlist().catch(() => ({ ok: false, names: [], message: '' }));
@@ -330,6 +338,12 @@ function render() {
     const v = document.createElement('span'); v.className = 'v'; v.textContent = String(c.v);
     cell.append(k, v); sum.append(cell);
   }
+  // All-time hours played, after today's counts.
+  { const t = playTotals(playMap), cell = document.createElement('div'); cell.className = 'cell played' + (t.min ? '' : ' zero');
+    cell.title = t.sessions ? `All time: ${t.sessions.toLocaleString('en-US')} game session${t.sessions === 1 ? '' : 's'} since ${new Date(t.since).toLocaleDateString()}, from your game logs on this PC.` : 'All time, from your game logs on this PC.';
+    const k = document.createElement('span'); k.className = 'k'; k.textContent = 'Hours played';
+    const v = document.createElement('span'); v.className = 'v'; v.textContent = hoursText(t.min);
+    cell.append(k, v); sum.append(cell); }
   paintShard();
 }
 // Session sidebar: timers and the watchlist. (The kill/death numbers are in the strip at the top.)
@@ -449,6 +463,53 @@ async function scanOldLogs(manual, all = false) {
   } catch (e) { say(String(e)); }
   if (manual) { $('oldGo').disabled = false; $('oldAll').disabled = false; }
 }
+// Time played: one entry per game session, keyed by when its log started (see playtime/model.js). Kept on this PC and, while
+// linked, sent to the profile so omniglass.org can show hours played. Test-server sessions follow "Skip test servers".
+// A session from a test-server log is left out altogether while "Skip test servers" is on, so this PC and the website agree.
+function recordSession(s, send) {
+  if (!send || !addSession(playMap, s)) return false;
+  sendSessions();
+  return true;
+}
+// Queue every saved session for the profile. The queue remembers what it already sent, so this only sends new ones
+// (it also catches up after this PC is linked for the first time).
+function sendSessions() {
+  if (!serverTakesSessions || !link.status().linked) return;
+  let n = 0; for (const [start, min] of playMap) if (link.enqueue(sessionEvent({ start, min }))) n++;
+  if (n) { link.persist(); link.flush(); }
+}
+setInterval(sendSessions, 10 * 60 * 1000);
+// The log being watched: count it as it grows (every ten minutes of new play, and when the game says it quit).
+function noteLiveSession(final = false) {
+  const s = sessionFrom(liveLog.first, liveLog.last); if (!s) return;
+  const quit = events.length && events[events.length - 1].type === 'session_end';
+  if (!final && !quit && s.min - liveLog.sentMin < 10) return;
+  if (recordSession(s, !(skipTest && isTestEnv(logEnv)))) { liveLog.sentMin = s.min; savePlay(); schedule(); }
+}
+function closeLiveSession() { noteLiveSession(true); liveLog.first = ''; liveLog.last = ''; liveLog.sentMin = 0; }
+// Archived logs: read each one's first and last time stamp once. Runs by itself a little after start and after a history read.
+let playBusy = false;
+async function scanPlaytime() {
+  if (playBusy) return; playBusy = true;
+  try {
+    if (!install.installs || !Object.keys(install.installs).length) await loadInstall();
+    const ch = String(($('watchInstall').value || install.last?.channel || 'LIVE')).toUpperCase();
+    const dir = install.installs?.[ch]?.dir; if (!dir) return;
+    const send = !(ch !== 'LIVE' && skipTest);
+    if (!send) return; // test-server logs are not counted while they are skipped
+    for (let round = 0; round < 20; round++) {
+      let done = []; try { done = parsePlayDone(localStorage.getItem(playDoneKey(ch))); } catch { /* storage blocked */ }
+      const files = await invoke('scan_backups', { dir, channel: ch, skip: done, full: true });
+      if (!files.length) break;
+      let changed = false;
+      for (const f of files) if (recordSession(sessionFrom(f.first, f.last), send)) changed = true;
+      try { localStorage.setItem(playDoneKey(ch), JSON.stringify([...done, ...files.map((f) => f.name)].slice(-5000))); } catch { /* storage blocked */ }
+      if (changed) { savePlay(); schedule(); }
+      if (files.length < 300) break; // the scanner returns at most 300 logs a pass
+    }
+    sendSessions();
+  } catch { /* an install that cannot be read: try again next start */ } finally { playBusy = false; }
+}
 // History: every archived log, parsed and queued for the website (read-only; ids are fixed, so a re-read sends nothing twice).
 let histBusy = false;
 async function readHistory(manual, all = false) {
@@ -469,6 +530,7 @@ async function readHistory(manual, all = false) {
     const queued = !test && link.status().linked ? link.enqueueAll(hist) : 0;
     if (queued) { await link.persist(); link.flush(); }
     try { localStorage.setItem(historyKey(ch), JSON.stringify([...done, ...files.map((f) => f.name)].slice(-400))); } catch { /* storage blocked */ }
+    scanPlaytime();
     say(historyLine(ch, files, hist, summarize) + (test ? ' Not sent: test-server logs are skipped.' : !link.status().linked ? ' Not sent yet: link this PC first (status pill, top right), then run this again.' : ` ${queued} new event${queued === 1 ? '' : 's'} queued for your profile.`));
   } catch (e) { say(String(e)); } finally { histBusy = false; $('histGo').disabled = false; $('histAll').disabled = false; }
 }
@@ -758,14 +820,17 @@ paintEnv();
 const setTabs = initSettingsTabs($('paneSet'), { get: () => { try { return localStorage.getItem('og.setTab'); } catch { return null; } }, set: (v) => { try { localStorage.setItem('og.setTab', v); } catch { /* storage blocked */ } } });
 await listen('log-lines', (e) => {
   const { lines, reset } = e.payload;
-  if (reset) { parser = createParser(); events = []; logEnv = null; }
+  if (reset) { closeLiveSession(); parser = createParser(); events = []; logEnv = null; }
   for (const line of lines) {
+    const ts = stampOf(line); if (ts) { if (!liveLog.first) liveLog.first = ts; liveLog.last = ts; }
     const e = envOf(line); if (e && e !== logEnv) { logEnv = e; paintEnv(); }
     for (const ev of parser.feed(line)) { events.push(ev); if (!(skipTest && isTestEnv(logEnv))) link.enqueue(ev); alertOverlay(ev); } // test-server events still show here, they just are not sent
   }
   const before = savedOwned.size; savedOwned = merge(savedOwned, fromEvents(events).values()).map; if (savedOwned.size !== before) { saveOwned(); syncUp(); }
+  noteLiveSession();
   schedule(); sendSnapshot(); sendLedger();
 });
+setTimeout(scanPlaytime, 8000); // archived logs, once everything above is set up
 
 await listen('tail-status', (e) => {
   const { path, found } = e.payload;

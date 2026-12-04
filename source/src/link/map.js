@@ -2,7 +2,7 @@
 // Only plain facts about the player's own game go out. Other players' names (a ship's killer, say) never do, and
 // ships destroyed by or for other people are not sent at all.
 
-const KINDS = new Set(['blueprint', 'contract_accepted', 'contract_seen', 'mission_end', 'vehicle_destroyed', 'incapacitated', 'awarded']);
+const KINDS = new Set(['blueprint', 'contract_accepted', 'contract_seen', 'mission_end', 'vehicle_destroyed', 'incapacitated', 'awarded', 'session']);
 
 // Small stable hash so the same game event always gets the same id, however often the log is read again.
 function fnv(s) {
@@ -30,7 +30,9 @@ export function toInboxEvent(ev) {
       if (!ev.title) return null;
       const cargo = (ev.cargo || []).slice(0, 6).map((c) => keep({ item: c.item, scu: c.scu, done: c.done, from: c.from, to: c.to }));
       data = keep({ title: ev.title, reward: Number.isInteger(ev.reward) ? ev.reward : null, by: ev.by, state: ev.state, cargo: cargo.length ? cargo : null });
-      seed = (ev.shot || '') + '|' + ev.title; break;
+      // A row of the contract list: its reward is the list's rounded figure; with its rank range and time left at the shot.
+      if (ev.listed) Object.assign(data, keep({ listed: true, approx: ev.approx === true, rep: ev.rep, left: ev.left }));
+      seed = (ev.shot || '') + '|' + ev.title + (ev.listed ? '|row' + ev.row : ''); break;
     }
     case 'mission_end':
       data = keep({ title: ev.title, completion: ev.completion, mid: ev.missionId }); seed = ev.missionId || ''; break;
@@ -42,6 +44,11 @@ export function toInboxEvent(ev) {
       seed = ev.vehicleId || ''; break;
     case 'incapacitated':
       data = ev.dead ? { dead: true } : {}; seed = ''; break;
+    case 'session':
+      // One game session: when its log started and how many minutes it ran. A longer reading of the same session gets a new id,
+      // and the website keeps the longer figure.
+      if (!Number.isInteger(ev.min) || ev.min < 1 || ev.min > 2880) return null;
+      data = { min: ev.min }; seed = String(ev.min); break;
     case 'awarded':
       if (!Number.isInteger(ev.auec) || ev.auec <= 0) return null;
       data = { auec: ev.auec }; seed = String(ev.auec); break;

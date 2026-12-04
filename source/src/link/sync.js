@@ -45,7 +45,9 @@ export function parseState(text) {
   for (const [id, v] of Object.entries(j.ranks && typeof j.ranks === 'object' && !Array.isArray(j.ranks) ? j.ranks : {}).slice(0, 200)) {
     if (ID.test(id) && v && typeof v === 'object') ranks[id] = { rank: typeof v.rank === 'string' ? clean(v.rank, 60) : '', at: Number.isFinite(v.at) ? v.at : 0 };
   }
-  return { owned, ranks, wishlist };
+  // accepts: newer event kinds this server takes. An older server lists none, and refuses a whole batch that holds one.
+  const accepts = (Array.isArray(j.accepts) ? j.accepts : []).filter((k) => typeof k === 'string').slice(0, 20);
+  return { owned, ranks, wishlist, accepts };
 }
 
 /** Ranks from the website that are newer than what this PC has: [{ id, rank, at }]. */

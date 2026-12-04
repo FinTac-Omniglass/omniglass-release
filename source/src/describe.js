@@ -31,9 +31,11 @@ export function describe(ev) {
     }
     case 'contract_seen': {
       const bits = [ev.title];
-      if (Number.isInteger(ev.reward)) bits.push(money(ev.reward));
+      if (Number.isInteger(ev.reward)) bits.push((ev.approx ? '~' : '') + money(ev.reward));
+      if (ev.left) bits.push(ev.left + ' left');
       for (const c of ev.cargo || []) bits.push(`${c.scu} SCU ${c.item}${c.from || c.to ? ' ' + (c.from || '?') + ' → ' + (c.to || '?') : ''}`);
-      return { label: ev.state === 'offer' ? 'Contract offer (screenshot)' : 'Contract (screenshot)', detail: bits.join(' · '), tone: 'info' };
+      const what = ev.state === 'offer' ? 'Contract offer' : 'Contract';
+      return { label: what + (ev.listed ? ' (screenshot list)' : ' (screenshot)'), detail: bits.join(' · '), tone: 'info' };
     }
     case 'mission_end': {
       const p = ev.completion === 'Complete' ? payout(ev.title, book) : null;

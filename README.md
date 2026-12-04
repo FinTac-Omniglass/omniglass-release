@@ -114,15 +114,18 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.5.1 <sub>(2026-12-03)</sub>
+## Latest release: 1.5.2 <sub>(2026-12-04)</sub>
 
-Hours played, added up from every game log on this PC.
+Whole contract lists from one screenshot, open source, and the new owner name.
 
-### Hours played
-- The Events tab shows your all-time hours in Star Citizen at the end of the top strip. Hover it for the number of sessions and the first day.
-- OmniGlass reads the start and end time of each game log, the current one and the archived ones, once. The first count runs a few seconds after start and can take a minute if you have many logs.
-- While this PC is linked, each session's start time and length go to your profile, so omniglass.org shows the same total under OmniOps › Overview.
-- With "Skip test servers" on, PTU sessions are not counted.
+### Contracts from your screenshots
+- A screenshot of mobiGlas › Contracts now reads every row of the list on the left (Offers or Accepted), not just the open contract. Each row gives the title, rank range, contractor, reward and time left.
+- The list rounds rewards ("80k"), so they are marked as approximate. The open contract still gives its exact reward and cargo legs, and replaces its own row.
+- On omniglass.org they show under OmniOps › TacBoard › From your screenshots, once each. Hauling rows have Fill in.
+
+### Other
+- The app's source code is public under GPL-3.0, in the omniglass-release repository with each release.
+- The owner is now N & K Services DBA (README licence section and the About trademark line).
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->

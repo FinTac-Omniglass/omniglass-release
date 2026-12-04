@@ -15,7 +15,9 @@ export function money(s) {
   return Number.isInteger(n) && n > 0 && n < 1e10 ? n : null;
 }
 export function cleanTitle(s) {
-  return String(s || '').replace(/\s*\[[^\]]*(\]|$)/g, '').replace(/[|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+  // The rank-range tag ("[50-2000 REP]") is dropped, also when OCR reads its bracket as { or ( or splits it over two lines.
+  return String(s || '').replace(/\s*\[[^\]]*(\]|$)/g, '').replace(/\s*[{(|]\s*\d[\d\s,.-]*(REP\b.*)?$/i, '').replace(/[|]+/g, ' ')
+    .replace(/\s+/g, ' ').trim().slice(0, 160);
 }
 function line(lines, re) { return lines.find((l) => re.test(l.t.trim())); }
 
