@@ -1,6 +1,6 @@
 // Game.log parser. Pure functions, no file or network access, so it runs in the
 // Tauri web view, in Node, and in tests. Verified against build 4.10.200.58746
-// (see claude/game-log-findings-4.10.2.md). Patterns can change every patch:
+// (see the 4.10.2 game log findings). Patterns can change every patch:
 // anything unrecognised is ignored, never guessed.
 
 const LINE = /^<(\d{4}-\d{2}-\d{2}T[\d:.]+Z)> (?:\[(\w+)\] )?(?:<([^>]+)> ?)?(.*)$/;
