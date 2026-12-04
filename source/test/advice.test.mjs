@@ -50,7 +50,7 @@ test('effect text and tone', () => {
   assert.equal(fxText({ resistance: -30, window: 60 }), '−30% resistance · +60% charge window'); assert.equal(fxText({}), 'No stat changes');
   assert.equal(fxTone('resistance', -30), 'good'); assert.equal(fxTone('instability', 10), 'bad'); assert.equal(fxTone('rate', 20), '');
 });
-const real = '/home/claude/build/gear.json';
+const real = process.env.OG_GEAR_JSON || '';
 test('real LIVE gear: Quantainium gets an S1 and S2 laser and a ship list', { skip: !existsSync(real) }, () => {
   const g = JSON.parse(readFileSync(real, 'utf8'));
   const r = rankLasers(g, { resistance: 0.95, instability: 1000, window: { thin: 2.3 }, explosion: 260 });
