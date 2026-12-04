@@ -35,7 +35,7 @@ test('state: parsed safely, and only website ranks newer than this PC\'s are tak
   const s = parseState(JSON.stringify({ owned: ['A', 'A', '', 5, 'B\u0007C'], ranks: { 'A|S': { rank: 'Contractor', at: 90 }, 'B|S': { rank: 'Rookie', at: 10 }, 'bad id!': { rank: 'x', at: 1 } }, wishlist: [{ n: 'W' }] }));
   assert.deepEqual(s.owned, ['A', 'B C']); assert.deepEqual(s.wishlist, ['W']); assert.deepEqual(Object.keys(s.ranks), ['A|S', 'B|S']);
   assert.deepEqual(newerRanks(s.ranks, { 'B|S': 'Hunter' }, { 'A|S': 50, 'B|S': 20 }), [{ id: 'A|S', rank: 'Contractor', at: 90 }]);
-  for (const bad of ['', 'x', '[]', '{"owned":"a","ranks":[]}']) assert.deepEqual(parseState(bad), { owned: [], ranks: {}, wishlist: [] });
+  for (const bad of ['', 'x', '[]', '{"owned":"a","ranks":[]}']) assert.deepEqual(parseState(bad), { owned: [], ranks: {}, wishlist: [], accepts: [] });
 });
 
 test('client: sync events wait in the queue only while linked; state() reads the state address and a dead token unlinks', async () => {

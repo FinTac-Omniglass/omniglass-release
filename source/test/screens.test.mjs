@@ -76,3 +76,42 @@ test('contract screenshot, Accepted tab, smaller mobiGlas (23 Nov 1440p): two ob
   assert.deepEqual(c.objectives, ['Deliver 0/6 SCU of Carbon to Sakura Sun Goldenrod Workcenter on microTech.', 'Collect Carbon from Port Tressler.']);
   assert.deepEqual(c.cargo, [{ item: 'Carbon', done: 0, scu: 6, to: 'Sakura Sun Goldenrod Workcenter on microTech', from: 'Port Tressler' }]);
 });
+
+test('contract list (OCR lines from real 1440p shots): every row with title, rank range, contractor, rounded reward and time left', async () => {
+  const { readContractList, shortMoney, timeLeft } = await import('../src/screens/contractlist.js');
+  const cov = readContractList(fx('screen-list-accepted-covalex'));
+  assert.equal(cov.length, 6, 'six full rows; the cut-off seventh is skipped');
+  assert.deepEqual(cov[0], { title: 'Junior Rank - Direct Medium Cargo Haul', rep: '50-2000', by: 'Covalex Independent Contractors', reward: 80000, approx: true, left: '1h 11m' });
+  assert.deepEqual(cov.map((r) => r.reward), [80000, 76000, 69000, 56000, 56000, 50000]);
+  assert.deepEqual(cov.map((r) => r.left), ['1h 11m', '2h 6m', '59m 30s', '1h 12m', '1h 4m', '1h 2m']);
+  assert.equal(cov[5].title, 'Rookie Rank - Direct Extra Small Cargo Haul', 'a dash the OCR dropped is put back');
+  const mix = readContractList(fx('screen-list-accepted-mixed'));
+  assert.deepEqual(mix.map((r) => [r.title, r.by, r.reward, r.rep]), [
+    ['Rookie Rank - Direct Extra Small Cargo Haul', 'Covalex Independent Contractors', 50000, '50-2000'],
+    ['Junior Rank - Medium Cargo Haul', 'Covalex Independent Contractors', 71000, '50-4000'],
+    ['Rookie Hauler Needed for Direct Small Shipment', 'Red Wind Linehaul', 53000, '50-1000'],
+    ['Member Rank - Small Cargo Haul', 'Covalex Independent Contractors', 90000, '50-8000'],
+    ['Rookie Hauler Needed for Direct Small Shipment', 'Red Wind Linehaul', 53000, '50-1000'],
+    ['Rookie Hauler Needed for Direct Small Shipment', 'Red Wind Linehaul', 53000, '50-1000'],
+  ]);
+  assert.equal(mix[2].left, '', 'Red Wind rows show no timer');
+  assert.deepEqual(shortMoney('80k'), { n: 80000, approx: true }); assert.deepEqual(shortMoney('1.2m'), { n: 1200000, approx: true });
+  assert.equal(shortMoney('lh 12m'), null, 'a time is not a reward'); assert.equal(shortMoney('59m 30s'), null);
+  assert.equal(timeLeft('lh Sm'), '1h 5m'); assert.equal(timeLeft('lh llm'), '1h 11m'); assert.equal(timeLeft('80k'), null);
+  assert.deepEqual(readContractList(fx('screen-contract-offer')), [], 'the right-hand panel alone has no list');
+});
+
+test('screenshot events: the open contract keeps its exact reward and the other list rows come as rounded ones', async () => {
+  const { screenEvents } = await import('../src/screens/events.js');
+  const { toInboxEvent } = await import('../src/link/map.js');
+  const shot = { name: 'ScreenShot-2026-12-03_11-16-43-15D.jpg', at: Date.UTC(2026, 11, 3, 16, 16, 43), lines: fx('screen-contract-accepted-with-list') };
+  const evs = screenEvents([shot]);
+  assert.equal(evs[0].reward, 80500); assert.ok(!evs[0].listed, 'the open contract, exact');
+  const rows = evs.filter((e) => e.listed);
+  assert.equal(rows.length, 5, "the open contract's own row is not repeated");
+  assert.ok(rows.every((e) => e.approx && e.state === 'accepted' && e.type === 'contract_seen'));
+  const a = toInboxEvent(rows[0]), b = toInboxEvent(rows[1]);
+  assert.notEqual(a.id, b.id, 'two rows with the same title are two contracts');
+  assert.deepEqual(Object.keys(a.data).sort(), ['approx', 'by', 'left', 'listed', 'rep', 'reward', 'state', 'title']);
+  assert.equal(toInboxEvent(screenEvents([shot]).filter((e) => e.listed)[0]).id, a.id, 'reading the same shot again gives the same ids');
+});

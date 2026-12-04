@@ -108,6 +108,9 @@ pub fn read_wallet(_path: &Path) -> Result<Option<u64>, String> { Err("the walle
 /// The mobiGlas right-hand panel (contract details, reputation career, ...) in the centred 16:9 box. It stops above the
 /// bottom bar, so the player's handle under the wallet is never read.
 pub const PANEL: (f64, f64, f64, f64) = (0.33, 0.06, 0.96, 0.86);
+/// The list on the left of mobiGlas › Contracts (one row per offer or accepted contract). Read on its own so both areas keep
+/// the larger enlargement the small text needs.
+pub const LIST: (f64, f64, f64, f64) = (0.06, 0.15, 0.33, 0.86);
 
 /// One line of text the reader found: position and size as fractions of the 16:9 box.
 #[derive(serde::Serialize, Clone, Debug, PartialEq)]
@@ -138,21 +141,32 @@ pub fn green_above(px: &[u8], w: u32, h: u32, cx: f64, top: f64, half: f64, dept
 }
 
 /// The panel area in pixels for a screenshot of this size: (x, y, width, height) plus the box (ox, oy, bw, bh).
-pub fn panel_px(w: u32, h: u32) -> ((u32, u32, u32, u32), (f64, f64, f64, f64)) {
+pub fn panel_px(w: u32, h: u32) -> ((u32, u32, u32, u32), (f64, f64, f64, f64)) { area_px(w, h, PANEL) }
+
+/// Any area (fractions of the 16:9 box) in pixels for a screenshot of this size, plus the box (ox, oy, bw, bh).
+pub fn area_px(w: u32, h: u32, r: (f64, f64, f64, f64)) -> ((u32, u32, u32, u32), (f64, f64, f64, f64)) {
     let (wf, hf) = (w as f64, h as f64);
     let bw = wf.min(hf * 16.0 / 9.0);
     let bh = bw * 9.0 / 16.0;
     let (ox, oy) = ((wf - bw) / 2.0, (hf - bh) / 2.0);
-    let x0 = (ox + PANEL.0 * bw).floor().max(0.0);
-    let y0 = (oy + PANEL.1 * bh).floor().max(0.0);
-    let x1 = (ox + PANEL.2 * bw).ceil().min(wf);
-    let y1 = (oy + PANEL.3 * bh).ceil().min(hf);
+    let x0 = (ox + r.0 * bw).floor().max(0.0);
+    let y0 = (oy + r.1 * bh).floor().max(0.0);
+    let x1 = (ox + r.2 * bw).ceil().min(wf);
+    let y1 = (oy + r.3 * bh).ceil().min(hf);
     ((x0 as u32, y0 as u32, (x1 - x0).max(1.0) as u32, (y1 - y0).max(1.0) as u32), (ox, oy, bw, bh))
 }
 
-/// Read the text lines of the mobiGlas panel. Only for the reader's parsers in the app; nothing here is stored.
+/// Read the text lines of the mobiGlas panel and of the contract list beside it (the list's lines have x below 0.33). Only for
+/// the reader's parsers in the app; nothing here is stored.
 #[cfg(windows)]
 pub fn read_panel(path: &Path) -> Result<Vec<Line>, String> {
+    let mut out = read_region(path, PANEL)?;
+    out.extend(read_region(path, LIST).unwrap_or_default());
+    Ok(out)
+}
+
+#[cfg(windows)]
+fn read_region(path: &Path, region: (f64, f64, f64, f64)) -> Result<Vec<Line>, String> {
     use windows::core::HSTRING;
     use windows::Graphics::Imaging::{
         BitmapAlphaMode, BitmapBounds, BitmapDecoder, BitmapInterpolationMode, BitmapPixelFormat, BitmapTransform, ColorManagementMode, ExifOrientationMode,
@@ -170,7 +184,7 @@ pub fn read_panel(path: &Path) -> Result<Vec<Line>, String> {
     let stream = file.OpenAsync(FileAccessMode::Read).map_err(e)?.join().map_err(e)?;
     let dec = BitmapDecoder::CreateAsync(&stream).map_err(e)?.join().map_err(e)?;
     let (w, h) = (dec.PixelWidth().map_err(e)?, dec.PixelHeight().map_err(e)?);
-    let ((x, y, rw, rh), (ox, oy, bw, bh)) = panel_px(w, h);
+    let ((x, y, rw, rh), (ox, oy, bw, bh)) = area_px(w, h, region);
     // Enlarge as far as the OCR engine allows (up to 2x): the detail text is small.
     let max = OcrEngine::MaxImageDimension().map_err(e)? as f64;
     let s = (max / (rw.max(rh) as f64)).min(2.0).max(1.0);
@@ -255,6 +269,13 @@ mod tests {
         assert!(y + h <= 1240, "must stop above the wallet bar (handle line): {}", y + h);
         let ((x2, _, w2, _), _) = panel_px(3440, 1440);
         assert_eq!((x2, w2), (x + 440, w));
+    }
+
+    #[test]
+    fn contract_list_is_left_of_the_panel_and_above_the_bottom_bar() {
+        let ((lx, ly, lw, lh), _) = area_px(2560, 1440, LIST);
+        let ((px, _, _, _), _) = panel_px(2560, 1440);
+        assert!(lx >= 150 && lx + lw <= px + 1 && ly >= 200 && ly + lh <= 1240, "{lx} {ly} {lw} {lh}");
     }
 
     #[test]
