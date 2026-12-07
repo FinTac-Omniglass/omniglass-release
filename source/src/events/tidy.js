@@ -71,13 +71,18 @@ const KIND = { vehicle_destroyed: 'combat', incapacitated: 'combat',
 /** The filter group of an event: 'combat', 'contracts', 'transit' or 'other'. */
 export const kindOf = (ev) => KIND[ev?.type] || 'other';
 
-/** Folded rows [{ e, d, n }] with the station noise taken out: "moved to another area" rows go, and hangar elevator rows that sit next to
- *  each other become one quiet row that says how many there were. */
-export function hideNoise(rows) {
+/** Folded rows [{ e, d, n }] with the station noise taken out. Each part is its own switch (opts, all optional; no opts = fold + area):
+ *  area: "moved to another area" rows go. hangar: ship elevator (stow) rows go completely. fold: otherwise the elevator rows that sit
+ *  next to each other become one quiet row that says how many there were. ships: ship pull and spawn rows go. */
+export function hideNoise(rows, opts) {
+  const o = opts || { fold: true, area: true };
   const out = [];
   for (const r of rows || []) {
-    if (r?.e?.type === 'location_change') continue;
-    if (r?.e?.type !== 'ship_stowed') { out.push(r); continue; }
+    const t = r?.e?.type;
+    if (o.area && t === 'location_change') continue;
+    if (o.ships && (t === 'ship_pull' || t === 'ship_spawned')) continue;
+    if (t !== 'ship_stowed' || !(o.hangar || o.fold)) { out.push(r); continue; }
+    if (o.hangar) continue;
     const last = out[out.length - 1];
     if (last?.quiet) { last.n += r.n || 1; continue; }
     out.push({ e: r.e, d: { label: 'Hangar activity', detail: 'ship elevators nearby', tone: 'info', tip: 'Ship elevator lines from the station around you' }, n: r.n || 1, quiet: true });

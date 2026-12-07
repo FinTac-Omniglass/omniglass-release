@@ -81,7 +81,10 @@
       <input id="evQ" type="text" maxlength="60" spellcheck="false" autocomplete="off" placeholder="Filter events" aria-label="Filter events">
       <span id="evKind" class="seg" role="group" aria-label="Kind of event"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="combat" aria-pressed="false">Combat</button><button type="button" data-kind="contracts" aria-pressed="false">Contracts</button><button type="button" data-kind="transit" aria-pressed="false">Transit</button></span>
       <select id="evTone" aria-label="Tone"><option value="">Any tone</option><option value="good">Good news</option><option value="warn">Warnings</option><option value="bad">Losses</option><option value="info">Info</option></select>
-      <label class="sq"><input id="evQuiet" type="checkbox" checked> Hide hangar noise</label>
+      <label class="sq"><input id="evNoHangar" type="checkbox"> Remove hangar elevator lines</label>
+      <label class="sq"><input id="evQuiet" type="checkbox" checked> Fold hangar elevator lines</label>
+      <label class="sq"><input id="evNoLoc" type="checkbox" checked> Hide area changes</label>
+      <label class="sq"><input id="evNoShips" type="checkbox"> Hide ship pulls and spawns</label>
       <button id="evCopy" type="button">Copy as text</button>
     </section>
     <p id="evMsg" class="hint" aria-live="polite"></p>

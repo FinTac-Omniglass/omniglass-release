@@ -44,20 +44,51 @@ export function objectivesFrom(lines, head) {
   return out.map((o) => o.replace(/\s+/g, ' ').trim()).filter((o) => o.length >= 6).slice(0, 8).map((o) => o.slice(0, 200));
 }
 
-/** Cargo from objectives: "Deliver 0/18 SCU of Tungsten to Everus Harbor above Hurston." + "Collect Tungsten from X." */
+/** Split n into k whole parts that sum to n, larger parts first: 497 over 3 -> 166, 166, 165. */
+export function splitEven(n, k) {
+  const base = Math.floor(n / k), extra = n - base * k;
+  return Array.from({ length: k }, (_, i) => base + (i < extra ? 1 : 0));
+}
+
+/**
+ * Cargo from objectives: "Deliver 0/18 SCU of Tungsten to Everus Harbor above Hurston." + "Collect Tungsten from X."
+ * One delivery with several "Collect" lines of the same cargo (the Senior Large Haul has three) becomes one leg per pickup.
+ * The screen gives one total, not a share per pickup, so the total (and the delivered part) is split evenly in whole SCU
+ * and each leg is marked split: true (an estimate). Several deliveries of the same cargo pair with the pickups in order.
+ */
 export function cargoFrom(objectives) {
-  const out = [];
+  const drops = [];
   for (const o of objectives) {
     const d = /^Deliver\s+(\d+)\s*\/\s*(\d+)\s*SCU\s+of\s+(.+?)\s+to\s+(.+?)\.?$/i.exec(o);
-    if (d) out.push({ item: d[3].trim(), done: Number(d[1]), scu: Number(d[2]), to: d[4].trim() });
+    if (d) drops.push({ item: d[3].trim(), done: Number(d[1]), scu: Number(d[2]), to: d[4].trim() });
   }
+  const picks = [];
   for (const o of objectives) {
     const c = /^(?:Collect|Pick up|Pickup)\s+(.+?)\s+from\s+(.+?)\.?$/i.exec(o);
-    if (!c) continue;
-    const it = out.find((x) => !x.from && x.item.toLowerCase() === c[1].trim().toLowerCase()) || out.find((x) => !x.from);
-    if (it) it.from = c[2].trim();
+    if (c) picks.push({ item: c[1].trim(), from: c[2].trim(), used: false });
   }
-  return out.filter((c) => c.scu > 0 && c.scu <= 100000 && c.done <= c.scu).slice(0, 6);
+  const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const out = [];
+  for (const d of drops) {
+    const mine = picks.filter((p) => !p.used && same(p.item, d.item));
+    const rivals = drops.filter((x) => x !== d && same(x.item, d.item)).length;
+    if (mine.length > 1 && rivals === 0) { // one delivery, several pickups of it
+      mine.forEach((p) => { p.used = true; });
+      const scu = splitEven(d.scu, mine.length), done = splitEven(Math.min(d.done, d.scu), mine.length);
+      mine.forEach((p, i) => out.push({ item: d.item, done: done[i], scu: scu[i], to: d.to, from: p.from, split: true }));
+      continue;
+    }
+    const p = mine[0];
+    if (p) p.used = true;
+    out.push({ ...d, ...(p ? { from: p.from } : {}) });
+  }
+  // A pickup whose cargo name was misread still goes to the first delivery that has none.
+  for (const p of picks) {
+    if (p.used) continue;
+    const it = out.find((x) => !x.from);
+    if (it) { it.from = p.from; p.used = true; }
+  }
+  return out.filter((c) => c.scu > 0 && c.scu <= 100000 && c.done <= c.scu).slice(0, 12);
 }
 
 export function readContract(lines) {

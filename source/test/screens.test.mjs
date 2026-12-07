@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { readContract, isContracts, cargoFrom, money, cleanTitle } from '../src/screens/contract.js';
+import { readContract, isContracts, cargoFrom, splitEven, money, cleanTitle } from '../src/screens/contract.js';
 const fx = (n) => JSON.parse(readFileSync(new URL(`./fixtures/${n}.json`, import.meta.url), 'utf8')).map((l) => ({ t: l.t, x: l.x, y: l.y, w: l.w, h: l.h }));
 
 test('contract screenshot (OCR lines from a real 1440p mobiGlas shot): title, reward, contractor, offer, cargo', () => {
@@ -27,6 +27,25 @@ test('contract helpers: money with OCR slips, titles without the REP tag, severa
   assert.equal(cleanTitle('Rookie Hauler Needed for Direct Small Shipment [50-1000 REP |'), 'Rookie Hauler Needed for Direct Small Shipment');
   const legs = cargoFrom(['Deliver 4/10 SCU of Agricium to Port Tressler.', 'Deliver 0/6 SCU of Gold to Baijini Point.', 'Collect Gold from Shubin SCD-1.', 'Collect Agricium from ArcCorp 045.']);
   assert.deepEqual(legs.map((l) => [l.item, l.from, l.done, l.scu]), [['Agricium', 'ArcCorp 045', 4, 10], ['Gold', 'Shubin SCD-1', 0, 6]]);
+});
+
+test('one delivery with three pickups becomes three legs that add up to the total', () => {
+  const legs = cargoFrom(['Deliver 0/497 SCU of Waste to Everus Harbor above Hurston.', 'Collect Waste from Seraphim Station.', 'Collect Waste from Port Tressler.', 'Collect Waste from Baijini Point.']);
+  assert.deepEqual(legs.map((l) => [l.from, l.to, l.scu, l.done]), [['Seraphim Station', 'Everus Harbor above Hurston', 166, 0], ['Port Tressler', 'Everus Harbor above Hurston', 166, 0], ['Baijini Point', 'Everus Harbor above Hurston', 165, 0]]);
+  assert.ok(legs.every((l) => l.split === true));
+  assert.equal(legs.reduce((a, l) => a + l.scu, 0), 497);
+  const part = cargoFrom(['Deliver 100/497 SCU of Waste to Everus Harbor.', 'Collect Waste from A.', 'Collect Waste from B.', 'Collect Waste from C.']);
+  assert.equal(part.reduce((a, l) => a + l.done, 0), 100); assert.ok(part.every((l) => l.done <= l.scu));
+  assert.deepEqual(splitEven(10, 3), [4, 3, 3]); assert.deepEqual(splitEven(2, 3), [1, 1, 0]);
+});
+
+test('single pickup, misread cargo name and repeated cargo keep their old pairing', () => {
+  const one = cargoFrom(['Deliver 0/18 SCU of Tungsten to Everus Harbor.', 'Collect Tungsten from Shubin SCD-1.']);
+  assert.deepEqual(one.map((l) => [l.from, l.scu, l.split]), [['Shubin SCD-1', 18, undefined]]);
+  const misread = cargoFrom(['Deliver 0/18 SCU of Tungsten to Everus Harbor.', 'Collect Tungstcn from Shubin SCD-1.']);
+  assert.equal(misread[0].from, 'Shubin SCD-1');
+  const two = cargoFrom(['Deliver 0/10 SCU of Gold to Port Tressler.', 'Deliver 0/6 SCU of Gold to Baijini Point.', 'Collect Gold from A.', 'Collect Gold from B.']);
+  assert.deepEqual(two.map((l) => [l.to, l.from, l.scu]), [['Port Tressler', 'A', 10], ['Baijini Point', 'B', 6]]);
 });
 
 test('screenshot events: a contract becomes one app event with a fixed sync id; other shots give none', async () => {

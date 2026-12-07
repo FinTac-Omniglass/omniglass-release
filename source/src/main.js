@@ -114,6 +114,11 @@ const chirped = new Set();
 const BAD_SHARDS = 'og.badShards'; // shards you marked as bad (shard tracker)
 const lsWrite = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage full */ } };
 $('evQuiet').checked = lsRead('og.evQuiet', true) !== false;
+// Area changes used to hide with the hangar box; keep what the player had until they touch the new box.
+$('evNoLoc').checked = lsRead('og.evNoLoc', lsRead('og.evQuiet', true)) !== false;
+$('evNoHangar').checked = lsRead('og.evNoHangar', false) === true;
+$('evNoShips').checked = lsRead('og.evNoShips', false) === true;
+const noiseOpts = () => ({ fold: $('evQuiet').checked, area: $('evNoLoc').checked, hangar: $('evNoHangar').checked, ships: $('evNoShips').checked });
 function syncUp() {
   try {
     if (!link.status().linked || !link.status().syncOn) return;
@@ -308,7 +313,7 @@ function render() {
   const list = $('events');
   list.textContent = '';
   const shown = filterEvents(events.filter((ev) => !isNoop(ev) && (!evKind || kindOf(ev) === evKind)), describe, { q: $('evQ').value, tone: $('evTone').value });
-  const folded = foldRepeats(shown), rowsOut = $('evQuiet').checked ? hideNoise(folded) : folded;
+  const folded = foldRepeats(shown), rowsOut = hideNoise(folded, noiseOpts());
   // The same line again and again within five minutes (a hangar elevator, an armistice notice) shows once with a count.
   for (const { e, d, n, quiet } of rowsOut) {
     const li = document.createElement('li');
@@ -391,7 +396,8 @@ $('shardBad').addEventListener('click', () => {
   $('shardNote').value = ''; paintShard();
 });
 $('evQ').addEventListener('input', () => schedule());
-$('evQuiet').addEventListener('change', () => { lsWrite('og.evQuiet', $('evQuiet').checked); schedule(); });
+for (const [id, key] of [['evQuiet', 'og.evQuiet'], ['evNoLoc', 'og.evNoLoc'], ['evNoHangar', 'og.evNoHangar'], ['evNoShips', 'og.evNoShips']])
+  $(id).addEventListener('change', () => { lsWrite(key, $(id).checked); schedule(); });
 for (const b of $('evKind').querySelectorAll('button')) b.addEventListener('click', () => {
   evKind = b.dataset.kind || '';
   for (const x of $('evKind').querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b));

@@ -68,8 +68,8 @@ export function factionCards(ladders, { q = '', filter = 'all', choices = {} } =
     if (words.length && !words.every((w) => hay.includes(w))) continue;
     if (filter === 'unlocks' && !unlocks) continue;
     if (filter === 'ranked' && !ranked) continue;
-    // Standing / hostility first, then career ladders with unlocks, then the rest.
-    const order = (l) => (/standing|hostil/i.test(l.scope) ? 0 : l.used.length ? 1 : 2);
+    // Hauling first (set most often), then standing / hostility, then career ladders with unlocks, then the rest.
+    const order = (l) => (/^hauling$/i.test(l.scope) ? -1 : /standing|hostil/i.test(l.scope) ? 0 : l.used.length ? 1 : 2);
     out.push({ faction, unlocks, ranked, ladders: [...ls].sort((a, b) => order(a) - order(b) || a.scope.localeCompare(b.scope)) });
   }
   return out.sort((a, b) => Number(b.unlocks) - Number(a.unlocks) || a.faction.localeCompare(b.faction));

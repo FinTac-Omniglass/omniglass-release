@@ -114,18 +114,21 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.5.2 <sub>(2026-12-04)</sub>
+## Latest release: 1.5.3 <sub>(2026-12-07)</sub>
 
-Whole contract lists from one screenshot, open source, and the new owner name.
+Contracts with several pickups, separate switches for the hangar lines in the event list, and hauling first in reputation.
 
 ### Contracts from your screenshots
-- A screenshot of mobiGlas › Contracts now reads every row of the list on the left (Offers or Accepted), not just the open contract. Each row gives the title, rank range, contractor, reward and time left.
-- The list rounds rewards ("80k"), so they are marked as approximate. The open contract still gives its exact reward and cargo legs, and replaces its own row.
-- On omniglass.org they show under OmniOps › TacBoard › From your screenshots, once each. Hauling rows have Fill in.
+- A contract with one delivery and several pickups (the Senior Large Haul has three) now gives one leg per pickup. Before, only the first pickup was read and it carried the whole amount.
+- The screen shows one total for the delivery, not a share per pickup, so the total is split evenly in whole SCU: 497 SCU over three pickups reads as 166, 166 and 165. The legs are an estimate, so check them against the contract.
+- Contracts with one pickup, and two deliveries of the same cargo, read as before.
 
-### Other
-- The app's source code is public under GPL-3.0, in the omniglass-release repository with each release.
-- The owner is now N & K Services DBA (README licence section and the About trademark line).
+### Event list
+- The single "Hide hangar noise" box is now four, so you can take out the hangar lines without hiding the rest: remove hangar elevator lines completely, fold them into one row, hide area changes, and hide ship pulls and spawns.
+- Your old setting carries over. By default the elevator lines are folded and area changes are hidden, as before.
+
+### Reputation
+- The hauling ladder is listed first in each faction's card.
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->

@@ -55,3 +55,15 @@ test('css: sharp corners, theme colours, square switch', () => {
   assert.ok(!/border-radius:\s*999px/.test(css));
   assert.match(css, /\.switch \.knob::after \{[^}]*border-radius: 0/);
 });
+
+test('noise switches work one at a time', () => {
+  const row = (type, n = 1) => ({ e: { type, ts: '2026-12-01T10:00:00Z' }, d: { label: type, detail: '', tone: 'info' }, n });
+  const rows = () => [row('blueprint'), row('ship_stowed', 3), row('location_change'), row('ship_pull'), row('ship_spawned'), row('ship_stowed', 2), row('awarded')];
+  const types = (o) => hideNoise(rows(), o).map((r) => r.e.type);
+  assert.deepEqual(types({ hangar: true }), ['blueprint', 'location_change', 'ship_pull', 'ship_spawned', 'awarded']);
+  assert.deepEqual(types({ area: true }), ['blueprint', 'ship_stowed', 'ship_pull', 'ship_spawned', 'ship_stowed', 'awarded']);
+  assert.deepEqual(types({ ships: true }), ['blueprint', 'ship_stowed', 'location_change', 'ship_stowed', 'awarded']);
+  assert.deepEqual(types({}), ['blueprint', 'ship_stowed', 'location_change', 'ship_pull', 'ship_spawned', 'ship_stowed', 'awarded']);
+  assert.deepEqual(types({ hangar: true, fold: true }), types({ hangar: true }));
+  assert.equal(hideNoise(rows(), { fold: true }).filter((r) => r.quiet).length, 2);
+});

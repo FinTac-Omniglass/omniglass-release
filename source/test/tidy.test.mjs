@@ -35,7 +35,7 @@ test('reputation: one card per faction, blueprint unlocks first, filters and sea
   const ls = [L('1', 'Bit Zeros', 'Standing'), L('2', 'Covalex', 'Hauling', ['B']), L('3', 'Covalex', 'Standing'), L('4', 'Adagio', 'Standing')];
   const all = factionCards(ls);
   assert.deepEqual(all.map((c) => c.faction), ['Covalex', 'Adagio', 'Bit Zeros']);
-  assert.deepEqual(all[0].ladders.map((l) => l.scope), ['Standing', 'Hauling']);
+  assert.deepEqual(all[0].ladders.map((l) => l.scope), ['Hauling', 'Standing'], 'hauling ladder first in a card');
   assert.equal(factionCards(ls, { filter: 'unlocks' }).length, 1);
   assert.equal(factionCards(ls, { filter: 'ranked', choices: { 4: 'B' } })[0].faction, 'Adagio');
   assert.equal(factionCards(ls, { q: 'haul' })[0].faction, 'Covalex');
