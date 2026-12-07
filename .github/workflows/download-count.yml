@@ -1,6 +1,8 @@
 # Counts how many times the installer (OmniGlass-OS-<version>-x64-setup.exe) has been downloaded, across every release, and writes the
 # number to badges/installer-downloads.json for the README badge. update-check files (latest.json) and checksums are not counted.
 # Runs every six hours, after each release is published, and by hand. GitHub counts downloads, not different people.
+# It also writes discussions.json: the newest Discussions threads (title, link, category, reply count, last update; no names)
+# for omniglass.org › Help › What's new, which reads it through its own server.
 name: download-count
 on:
   schedule: [{ cron: '17 */6 * * *' }]
@@ -8,6 +10,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  discussions: read
 jobs:
   count:
     runs-on: ubuntu-latest
@@ -24,13 +27,24 @@ jobs:
           mkdir -p badges
           printf '{"schemaVersion":1,"label":"installer downloads","message":"%s","color":"E8B84A"}\n' "$n" > badges/installer-downloads.json
           echo "Installer downloads: $n"
+      - name: Newest discussions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api graphql -f owner="${GITHUB_REPOSITORY%/*}" -f name="${GITHUB_REPOSITORY#*/}" -f query='
+            query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {
+              discussions(first: 10, orderBy: { field: UPDATED_AT, direction: DESC }) {
+                nodes { title url updatedAt isAnswered category { name } comments { totalCount } } } } }' \
+            --jq '{ at: (now | todate), threads: [ .data.repository.discussions.nodes[] | { title, url, category: .category.name, replies: .comments.totalCount, updated: .updatedAt, answered: (.isAnswered == true) } ] }' \
+            > badges/discussions.json || echo '{"at":"","threads":[]}' > badges/discussions.json
+          echo "Threads: $(jq '.threads | length' badges/discussions.json)"
       - name: Save it
         # main only accepts pull requests, so the number lives on its own branch, "badges", which the README badge reads.
         run: |
-          mkdir -p /tmp/b && cp badges/installer-downloads.json /tmp/b/
+          mkdir -p /tmp/b && cp badges/installer-downloads.json badges/discussions.json /tmp/b/
           git checkout -q --orphan badges
           git rm -rfq . >/dev/null 2>&1 || true
-          cp /tmp/b/installer-downloads.json .
-          git add installer-downloads.json
-          git -c user.name=gh-ringmaster-adm -c user.email=gh-ringmaster-adm@users.noreply.github.com commit -qm "Installer download count"
+          cp /tmp/b/installer-downloads.json /tmp/b/discussions.json .
+          git add installer-downloads.json discussions.json
+          git -c user.name=gh-ringmaster-adm -c user.email=gh-ringmaster-adm@users.noreply.github.com commit -qm "Installer download count and newest discussions"
           git push -f origin badges
