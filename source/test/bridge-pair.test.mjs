@@ -20,9 +20,10 @@ test('the code and the secret are made by the app window with real randomness an
   assert.match(rs, /bridge::Auth::new\(code\.as_deref\(\)\.unwrap_or\(""\), secret\.as_deref\(\)\.unwrap_or\(""\)\)\?/);
   const a = (br.match(/pub const ALPHABET: &str = "([A-Z0-9]+)";/) || [])[1]; assert.equal(a, (js.match(/BG_ALPHA = '([A-Z0-9]+)'/) || [])[1]); assert.equal(a.length, 31);
 });
-test('the code is shown at the top in the one Link box, copied when renewed, and a new one signs everyone out', () => {
+test('the code is shown in the one Link box in Settings, copied when renewed, and a new one signs everyone out', () => {
   assert.match(html, /id="bgCode"/); assert.match(html, /id="bgCopy"/); assert.match(html, /id="bgNew"/);
-  assert.ok(html.indexOf('id="bgCode"') < html.indexOf('id="paneEvents"'), 'the pairing code sits above the panes');
+  const link = html.slice(html.indexOf('<section class="setCard" id="link"'), html.indexOf('</section>', html.indexOf('<section class="setCard" id="link"')));
+  assert.ok(link.includes('id="bgCode"'), 'the pairing code sits in Settings › Profile & sync › Link');
   assert.match(js, /navigator\.clipboard\.writeText\(bgShow\(\)\)/);
   assert.match(js, /\$\('bgNew'\)\.addEventListener\('click', async \(\) => \{ bgMake\(\); await bgApply\(\); await bgCopy\(\); \}\)/);
   assert.match(html, /New code signs every paired browser out/);

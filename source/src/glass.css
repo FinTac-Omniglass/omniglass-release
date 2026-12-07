@@ -163,3 +163,10 @@ kbd.keycap { border: 1px solid var(--hair); border-top-color: var(--hair-specula
    lines, copied there as they change, so the left-hand copies are hidden. They keep updating for the copy. ---- */
 #paneSet #linkState, #paneSet #wishState, #paneSet p.hint:has(> #envState), #paneSet p.hint:has(> #dataState) { display: none; }
 .ledTrack:empty { visibility: hidden; }
+
+/* 1.7.0: the title bar keeps only the view switch. The connection block (Game.log, pairing code, open the website) sits
+   inside Settings › Profile & sync › Link with omniglass.org, as a plain block, not a drop-down. */
+#link #drawer.drawer { position: static; width: auto; max-width: none; max-height: none; opacity: 1; z-index: auto; margin: 8px 0 10px; padding: 10px 12px;
+  border: 1px solid var(--hair); border-top-color: var(--hair-specular); border-radius: var(--r-card, 10px); background: var(--glass-recess, transparent); box-shadow: none; transition: none; }
+#link #drawer .dHead { padding-top: 0; }
+#displayBox #theme { min-width: 12rem; }

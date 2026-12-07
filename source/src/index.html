@@ -17,11 +17,6 @@
       <button id="modeLocal" type="button" role="radio" aria-checked="true" title="This window: your events, blueprints, minerals and reputation.">Local engine</button>
       <button id="modeWeb" type="button" role="radio" aria-checked="false" title="The web companion inside this window, with your local data.">OmniOps web</button>
     </span>
-    <span class="tbRight">
-      <select id="theme" aria-label="Cockpit theme" title="Cockpit theme"><option value="royal-bureau">Royal Bureau</option><optgroup label="Ship maker MFDs"><option value="drake-hazard">Hazard Orange · Drake</option><option value="aegis-navy">Navy Strike · Aegis</option><option value="origin-gilt">Gilded Graphite · Origin</option><option value="rsi-blue">Roberts Blue · RSI</option><option value="misc-teal">Hullwork Teal · MISC</option><option value="anvil-olive">Olive Drab · Anvil</option><option value="crusader-sky">Cloudline Sky · Crusader</option><option value="argo-utility">Workhorse Yellow · Argo</option><option value="banu-violet">Souli Violet · Banu</option></optgroup></select>
-      <span id="shardPill" class="pill hidden" title="The server shard you are on"></span>
-      <button id="syncPill" class="pill" type="button" aria-expanded="false" aria-controls="drawer" title="Connection, Game.log, game data and link settings">&hellip;</button>
-    </span>
     <span class="wc">
       <button id="wMin" type="button" aria-label="Minimise"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8"/></svg></button>
       <button id="wMax" type="button" aria-label="Maximise or restore"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7"/></svg></button>
@@ -56,15 +51,6 @@
     <button id="linkFirstGo" type="button" class="primary">Show my code</button>
   </section>
 
-  <section id="drawer" class="drawer collapsed" role="dialog" aria-label="Connection">
-    <header class="dHead"><span class="dTitle">Connection</span><span id="syncBadge" class="syncBadge none" title="">&hellip;</span></header>
-    <div class="dRow"><span class="dK">Game.log</span><div id="status" class="status">Starting&hellip;</div></div>
-    <div class="dRow"><span class="dK" id="linkTitle">Link with omniglass.org</span></div>
-    <div class="dRow dCode"><strong id="bgCode" class="linkCode"></strong><button id="bgCopy" type="button" class="primary">Copy</button><button id="bgNew" type="button" class="linkish" title="Makes a new code and signs every paired browser out">New code</button></div>
-    <p class="hint">On omniglass.org: sign in, then Log &amp; Bridge &rsaquo; Desktop Bridge, and enter this code.</p>
-    <div class="dRow dBtns" id="siteBar"><button id="openSite" type="button">Open web companion here</button><button id="openSiteBrowser" type="button">Open in my browser</button></div>
-    <button id="drawerSettings" type="button" class="linkish dMore">All connection settings &rsaquo;</button>
-  </section>
 
   <div id="paneEvents" class="pane">
     <div class="teleBar">
@@ -208,10 +194,23 @@
    <div class="setSplit">
    <div class="setLeft">
 
+    <section class="setCard" id="displayBox" data-grp="sync">
+      <h3 class="cardH">Display</h3>
+      <div class="setRow"><div class="setRowL"><span class="setRowT">Theme</span><span class="setRowS">Colours of this window</span></div><div class="setRowC"><select id="theme" aria-label="Cockpit theme" title="Cockpit theme"><option value="royal-bureau">Royal Bureau</option><optgroup label="Ship maker MFDs"><option value="drake-hazard">Hazard Orange · Drake</option><option value="aegis-navy">Navy Strike · Aegis</option><option value="origin-gilt">Gilded Graphite · Origin</option><option value="rsi-blue">Roberts Blue · RSI</option><option value="misc-teal">Hullwork Teal · MISC</option><option value="anvil-olive">Olive Drab · Anvil</option><option value="crusader-sky">Cloudline Sky · Crusader</option><option value="argo-utility">Workhorse Yellow · Argo</option><option value="banu-violet">Souli Violet · Banu</option></optgroup></select></div></div>
+    </section>
     <section class="setCard" id="link" data-grp="sync">
       <h3 class="cardH">Link with omniglass.org</h3>
       <p id="linkState" class="linkState" aria-live="polite"></p>
-      <p id="linkHelp" class="hint">Your pairing code is in the connection menu (the status pill, top right).</p>
+      <div id="drawer" class="drawer linkPair" role="group" aria-label="Connection">
+    <header class="dHead"><span class="dTitle">This PC</span><span id="syncBadge" class="syncBadge none" title="">&hellip;</span></header>
+    <div class="dRow"><span class="dK">Game.log</span><div id="status" class="status">Starting&hellip;</div></div>
+    <div class="dRow"><span class="dK" id="linkTitle">Link with omniglass.org</span></div>
+    <div class="dRow dCode"><strong id="bgCode" class="linkCode"></strong><button id="bgCopy" type="button" class="primary">Copy</button><button id="bgNew" type="button" class="linkish" title="Makes a new code and signs every paired browser out">New code</button></div>
+    <p class="hint">On omniglass.org: sign in, then Log &amp; Bridge &rsaquo; Desktop Bridge, and enter this code.</p>
+    <div class="dRow dBtns" id="siteBar"><button id="openSite" type="button">Open web companion here</button><button id="openSiteBrowser" type="button">Open in my browser</button></div>
+      <span id="syncPill" class="hidden" aria-hidden="true"></span>
+      </div>
+      <p id="linkHelp" class="hint">Copy the pairing code above and enter it on omniglass.org.</p>
       <div class="setRow"><div class="setRowL"><span class="setRowT">Website can connect</span><span class="setRowS">omniglass.org on this PC only (127.0.0.1)</span></div><div class="setRowC"><label class="switch"><input id="bgOn" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Website can connect</span></label></div></div>
       <div class="setRow"><div class="setRowL"><span class="setRowT">Send to my profile</span><span class="setRowS">Events sync to every device</span></div><div class="setRowC"><label class="switch"><input id="linkSync" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Send to my profile</span></label></div></div>
       <div class="setRow"><div class="setRowL"><span class="setRowT">Include combat</span><span class="setRowS">Kills, ships lost, deaths</span></div><div class="setRowC"><label class="switch"><input id="linkCombat" type="checkbox"><span class="knob" aria-hidden="true"></span><span class="sr">Include combat</span></label></div></div>

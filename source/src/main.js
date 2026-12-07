@@ -646,7 +646,8 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
   // Not linked: the first thing shown is the request to link. Linked: Field Notes switches itself on with every section and is written now.
   const linkFirst = () => { const linked = link.status().linked; $('linkFirst').classList.toggle('hidden', linked); return linked; };
   // The pairing code lives in the connection menu under the status pill.
-  $('linkFirstGo').addEventListener('click', () => { if ($('drawer').classList.contains('collapsed')) $('syncPill').click(); $('bgCopy').focus(); });
+  // The pairing code lives in Settings › Profile & sync now (the title bar has no connection pill).
+  $('linkFirstGo').addEventListener('click', () => { $('tabSet').click(); setTabs?.show('sync'); $('bgCopy').focus(); $('link')?.scrollIntoView({ block: 'start' }); });
   fnApi = {
     sync: () => { linkFirst(); if (enforce()) { busy(false); state(); say('Field Notes is on while this PC is linked and keeps itself up to date while the game is closed.'); autoCheck(); } },
     kick: () => { setTimeout(autoCheck, 1500); },
@@ -950,27 +951,19 @@ try {
   await bgApply();
 } catch (e) { console.error('website link could not start', e); } // never stops the rest of the app
 
-// ---- v1.0 shell: theme, connection drawer, sync and shard pills, rail Web button ----
+// ---- Shell: theme (Settings › Profile & sync › Display) and the rail Web button. The title bar keeps only the view switch;
+// the connection block (Game.log, pairing code, open the website) sits in Settings › Profile & sync. ----
 try {
   const theme = cleanTheme((() => { try { return localStorage.getItem('og.theme'); } catch { return null; } })());
   document.documentElement.dataset.theme = theme; $('theme').value = theme;
   try { if (localStorage.getItem('og.theme') !== theme && localStorage.getItem('og.theme') != null) localStorage.setItem('og.theme', theme); } catch { /* storage blocked */ } // an old theme name is saved under its new one
   $('theme').addEventListener('change', () => { const t = cleanTheme($('theme').value); document.documentElement.dataset.theme = t; try { localStorage.setItem('og.theme', t); } catch { /* storage blocked */ } });
-  // The connection menu: a small panel under the status pill. Opens on click; Esc or a click elsewhere closes it.
-  const setDrawer = (open) => { $('drawer').classList.toggle('collapsed', !open); $('syncPill').setAttribute('aria-expanded', String(open)); };
-  $('syncPill').addEventListener('click', (e) => { e.stopPropagation(); setDrawer($('drawer').classList.contains('collapsed')); });
-  document.addEventListener('click', (e) => { if (!$('drawer').classList.contains('collapsed') && !$('drawer').contains(e.target) && e.target !== $('linkFirstGo')) setDrawer(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('drawer').classList.contains('collapsed')) { setDrawer(false); $('syncPill').focus(); } });
-  $('drawerSettings').addEventListener('click', () => { setDrawer(false); $('tabSet').click(); setTabs?.show('sync'); });
   $('tabWeb').addEventListener('click', () => $('modeWeb').click());
   let pillMeta = null;
   const paintPills = async () => {
     if (!pillMeta) { try { pillMeta = JSON.parse((await invoke('read_store', { name: 'data-meta.json' })) || 'null'); } catch { /* none yet */ } }
     const st = link.status(), p = syncPill({ linked: st.linked, syncOn: st.syncOn, pending: st.pending, error: st.error, channel: pillMeta?.channel, build: pillMeta?.build });
-    $('syncPill').textContent = p.text; $('syncPill').className = 'pill ' + p.cls;
-    const cur = shardHistory(events).current, bad = cur && cleanBad(lsRead(BAD_SHARDS, [])).some((x) => x.shard === cur);
-    $('shardPill').classList.toggle('hidden', !cur);
-    if (cur) { $('shardPill').textContent = `${humanShard(cur)}${bad ? ' · flagged' : ''}`; $('shardPill').className = 'pill ' + (bad ? 'bad' : 'busy'); $('shardPill').title = cur; }
+    $('syncPill').textContent = p.text; // not shown: Settings › Live sync & bridge mirrors this line
   };
   setInterval(paintPills, 2000); setTimeout(paintPills, 300);
 } catch (e) { console.error('v1 shell could not start', e); }
