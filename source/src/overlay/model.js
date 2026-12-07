@@ -45,7 +45,7 @@ export function cleanWatch(list) {
   }));
 }
 
-const STATE_WORD = { open: 'CAN TAKE', locked: 'LOCKED', unset: 'SET RANK' };
+const STATE_WORD = { open: 'Can take', locked: 'Locked', unset: 'Set rank' };
 /** One drawer line for a watched blueprint: { label, detail, tone }. */
 export function watchLine(w) {
   if (w.got) return { label: w.n, detail: 'Received', tone: 'good' };

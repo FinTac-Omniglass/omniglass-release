@@ -35,7 +35,7 @@ export async function initReputationPanel({ invoke, onChange = () => {}, onImpor
     top.append(pips, sel); row.append(top);
     if (st.rows.length) {
       const rows = node('ul', 'needs');
-      for (const r of st.rows) { const li = node('li', st.set ? (r.ok ? 'good' : 'bad') : 'dim'); li.append(node('span', 'mark', st.set ? (r.ok ? 'OK' : 'LOCKED') : '·'), node('span', null, ` ${r.name}`)); rows.append(li); }
+      for (const r of st.rows) { const li = node('li', st.set ? (r.ok ? 'good' : 'bad') : 'dim'); li.append(node('span', 'mark', st.set ? (r.ok ? 'OK' : 'Locked') : '·'), node('span', null, ` ${r.name}`)); rows.append(li); }
       row.append(node('p', 'hint', 'Blueprint contracts ask for:'), rows);
     }
     if (st.next) row.append(node('p', 'hint', `Next rank: ${st.next.name}`));
@@ -64,7 +64,7 @@ export async function initReputationPanel({ invoke, onChange = () => {}, onImpor
     selEl.addEventListener('click', (e) => e.stopPropagation());
     selEl.addEventListener('change', async () => { if (selEl.value) choices[l.id] = selEl.value; else delete choices[l.id]; at[l.id] = Date.now(); sel = f.faction; await save('reputation.json', { dir, choices, at }); paint(); onChange(); });
     const n = unlockCount(f);
-    row.append(node('b', 'ledName', f.faction), node('span', 'ledTrack', l.scope || 'Standing'), pips, selEl, n ? node('span', 'tagSq amber', `${n} BP${n === 1 ? '' : 's'}`) : node('span'));
+    row.append(node('b', 'ledName', f.faction), node('span', 'ledTrack', l.scope && l.scope !== 'Standing' ? l.scope : ''), pips, selEl, n ? node('span', 'tagSq amber', `${n} BP${n === 1 ? '' : 's'}`) : node('span'));
     const pick = () => { sel = f.faction; paint(); };
     row.addEventListener('click', pick); row.addEventListener('keydown', (e) => { if (e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pick(); } });
     return row;

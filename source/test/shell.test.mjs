@@ -13,13 +13,13 @@ test('versions are read from labels like 4.10.3-live.13165946', () => {
 test('the badge is green when data and install match, amber when they differ, quiet when unknown', () => {
   const inst = { installs: { LIVE: { version: '4.10.3' }, PTU: { version: '5.0.0' } } };
   assert.deepEqual(syncState({ build: '4.10.3-live.13165946', channel: 'live' }, inst).tone, 'ok');
-  assert.equal(syncState({ build: '4.10.3-live.13165946', channel: 'live' }, inst).text, 'SYNCED · LIVE 4.10.3');
-  const w = syncState({ build: '4.10.2', channel: 'live' }, inst); assert.equal(w.tone, 'warn'); assert.equal(w.text, 'DATA 4.10.2 · GAME 4.10.3');
+  assert.equal(syncState({ build: '4.10.3-live.13165946', channel: 'live' }, inst).text, 'Synced · LIVE 4.10.3');
+  const w = syncState({ build: '4.10.2', channel: 'live' }, inst); assert.equal(w.tone, 'warn'); assert.equal(w.text, 'Data 4.10.2 · game 4.10.3');
   assert.equal(syncState({ build: '5.0.0', channel: 'ptu' }, { installs: {} }).tone, 'none');
-  assert.equal(syncState(null, inst).text, 'NO GAME DATA'); assert.equal(syncState({ build: '', channel: 'live' }, inst).tone, 'none');
+  assert.equal(syncState(null, inst).text, 'No game data'); assert.equal(syncState({ build: '', channel: 'live' }, inst).tone, 'none');
 });
 test('the header has the OmniGlass OS brand, three view pills, the sync badge and only the three window buttons', () => {
-  assert.match(html, /id="tbTitle"[^>]*>OMNIGLASS OS</); assert.match(js, /\$\('tbTitle'\)\.textContent = document\.title\.toUpperCase\(\)/); // the version is added at start by main.js
+  assert.match(html, /id="tbTitle"[^>]*>OmniGlass OS</); assert.match(js, /\$\('tbTitle'\)\.textContent = document\.title;/); // the version is added at start by main.js
   for (const id of ['modeHud', 'modeLocal', 'modeWeb', 'syncBadge', 'wMin', 'wMax', 'wClose']) assert.match(html, new RegExp(`id="${id}"`));
   assert.match(html, /id="modeLocal"[^>]*aria-checked="true"/); assert.match(html, /role="radiogroup"/);
   assert.match(html, /In-game HUD/); assert.match(html, /Local engine/); assert.match(html, /OmniOps web/);

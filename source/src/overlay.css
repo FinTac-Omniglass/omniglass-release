@@ -56,3 +56,35 @@ body.editing { background:rgba(5,8,13,.38); }
 .editbar .eh { font:700 11px var(--display); letter-spacing:.16em; text-transform:uppercase; color:var(--bronze-hi); } .editbar .sm { flex-basis:100%; text-align:center; font:10px var(--mono); letter-spacing:.04em; color:var(--muted); text-transform:none; }
 .editbar button { font:600 12px var(--display); color:var(--text); background:rgba(150,170,195,.12); border:1px solid var(--line); border-radius:8px; padding:4px 10px; cursor:pointer; }
 .editbar button.on, .editbar button.go { border-color:var(--bronze); color:var(--bronze-hi); } .editbar label { font-size:12px; color:var(--muted); display:flex; gap:4px; align-items:center; cursor:pointer; }
+
+/* ---- OmniGlass OS 1.6: the omniglass.org 2.0 look for the HUD cards ----
+   Navy glass, 1px hairlines with a lighter top edge, Bahnschrift / Segoe UI, sentence case, no glow. Card places and sizes are
+   untouched: you set those in game with F7. */
+:root { --bg: rgba(5, 10, 24, .9); --panel: rgba(10, 18, 38, .92); --line: rgba(38, 56, 106, .75); --hair-top: rgba(110, 130, 175, .55);
+  --bronze: #d9b44a; --bronze-hi: #e6c76f; --text: #ecf1fb; --muted: #9eb0d2; --ok: #34d399; --warn: #f87171; --caution: #f0b35a;
+  --display: 'Bahnschrift', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; --mono: 'Bahnschrift', 'Segoe UI', Consolas, monospace; }
+html, body, body * { text-transform: none !important; letter-spacing: 0 !important; }
+.drawer, .toast, .card.drawer { background: var(--panel); border: 1px solid var(--line); border-top-color: var(--hair-top); border-radius: 12px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.toast { border-left: 1px solid var(--line); }
+.toast::before { content: ""; position: absolute; left: 10px; top: 14px; width: 6px; height: 6px; border-radius: 50%; background: var(--muted); }
+.toast.good::before { background: var(--ok); } .toast.bad::before { background: var(--warn); } .toast.warn::before { background: var(--caution); }
+.toast { padding-left: 24px; }
+.toast .l { font-size: 12px; font-weight: 600; color: var(--muted); }
+.brand { font-size: 13px; font-weight: 700; color: var(--text); }
+.tag { border: 0; border-radius: 7px; padding: 1px 7px; background: rgba(24, 39, 72, .8); color: var(--muted); font: 500 11px var(--display); }
+.rule { background: var(--line); }
+.sub { font: 600 12px var(--display); color: var(--muted); }
+.keys { font: 11px var(--display); }
+li { border-left: 0; padding-left: 14px; position: relative; }
+li::before { content: ""; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: rgba(158, 176, 210, .5); }
+li.good::before { background: var(--ok); } li.bad::before { background: var(--warn); } li.warn::before { background: var(--caution); }
+.good .l, .bad .l, .warn .l { color: var(--text); }
+#q { border-radius: 7px; background: rgba(5, 10, 24, .9); font: 13px var(--display); }
+#q:focus { border-color: var(--hair-top); }
+.card.editing { outline: 1px dashed var(--bronze-hi); }
+.card.editing .chip { font: 600 11px var(--display); color: var(--text); border-radius: 7px; }
+.editbar { background: var(--panel); border: 1px solid var(--line); border-top-color: var(--hair-top); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); }
+.editbar .eh { font: 700 12px var(--display); color: var(--text); }
+.editbar .sm { font: 11px var(--display); }
+.editbar button { font: 500 12px var(--display); border-radius: 7px; }
+.editbar button.on, .editbar button.go { border-color: var(--bronze); color: var(--text); background: rgba(217, 180, 74, .18); }

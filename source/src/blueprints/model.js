@@ -3,12 +3,12 @@
 import { status } from '../reputation/model.js';
 
 export const TAGS = ['illegal', 'chain', 'once'];
-export const TAG_LABEL = { illegal: 'ILLEGAL', chain: 'CHAIN', once: 'ONCE ONLY' };
+export const TAG_LABEL = { illegal: 'Illegal', chain: 'Chain', once: 'Once only' };
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 // The item class the game gives a blueprint ("Char_Armor_Torso", "WeaponPersonal") as a short label for a chip.
-const SLOT = { Char_Armor_Helmet: 'HELMET', Char_Armor_Torso: 'TORSO', Char_Armor_Arms: 'ARMS', Char_Armor_Legs: 'LEGS', Char_Armor_Backpack: 'BACKPACK', Char_Armor_Undersuit: 'UNDERSUIT',
-  WeaponPersonal: 'FPS WEAPON', WeaponAttachment: 'ATTACHMENT', WeaponGun: 'SHIP GUN', WeaponMining: 'MINING', PowerPlant: 'POWER PLANT', Cooler: 'COOLER', Shield: 'SHIELD', Radar: 'RADAR', QuantumDrive: 'QUANTUM DRIVE' };
-export const slotLabel = (t) => SLOT[t] || String(t || '').replace(/^(Char_Armor_|Weapon)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toUpperCase();
+const SLOT = { Char_Armor_Helmet: 'Helmet', Char_Armor_Torso: 'Torso', Char_Armor_Arms: 'Arms', Char_Armor_Legs: 'Legs', Char_Armor_Backpack: 'Backpack', Char_Armor_Undersuit: 'Undersuit',
+  WeaponPersonal: 'FPS weapon', WeaponAttachment: 'Attachment', WeaponGun: 'Ship gun', WeaponMining: 'Mining', PowerPlant: 'Power plant', Cooler: 'Cooler', Shield: 'Shield', Radar: 'Radar', QuantumDrive: 'Quantum drive' };
+export const slotLabel = (t) => SLOT[t] || String(t || '').replace(/^(Char_Armor_|Weapon)/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ').toLowerCase().replace(/^./, (c) => c.toUpperCase());
 /** Drop chance (0-1) as a step from 0 to 10, for the bar next to a contract. A chance above zero always shows at least one step. */
 export const chanceStep = (p) => (Number.isFinite(p) && p > 0 ? Math.max(1, Math.min(10, Math.round(p * 10))) : 0);
 

@@ -20,5 +20,5 @@ import { parseBlueprints, TAG_LABEL } from '../src/blueprints/model.js';
 test('app: tags on a contract are read, unknown ones dropped, none means an empty list', () => {
   const d = parseBlueprints(JSON.stringify({ build: 't', items: [{ n: 'Gun', t: 'W', g: '1', m: [{ c: 'A', p: 0.5, t: 'x', w: '', need: [], f: ['illegal', 'bogus', 'chain'] }, { c: 'A', p: 0.1, t: 'y', w: '', need: [] }] }] }));
   assert.deepEqual(d.items[0].m[0].f, ['illegal', 'chain']); assert.deepEqual(d.items[0].m[1].f, []);
-  assert.equal(TAG_LABEL.once, 'ONCE ONLY');
+  assert.equal(TAG_LABEL.once, 'Once only');
 });

@@ -6,9 +6,9 @@ export const versionOf = (s) => { const m = String(s ?? '').match(/\d+(?:\.\d+)+
 export function syncState(meta, install) {
   const ch = String(meta?.channel || '').toUpperCase();
   const data = versionOf(meta?.build);
-  if (!ch || !data) return { tone: 'none', text: 'NO GAME DATA', title: 'Game data has not been downloaded yet. Press Refresh game data at the top.' };
+  if (!ch || !data) return { tone: 'none', text: 'No game data', title: 'Game data has not been downloaded yet. Press Refresh game data at the top.' };
   const have = versionOf(install?.installs?.[ch]?.version);
-  if (!have) return { tone: 'none', text: `DATA · ${ch} ${data}`, title: 'The launcher log does not say which build of this channel is installed, so the match cannot be checked.' };
-  if (have === data) return { tone: 'ok', text: `SYNCED · ${ch} ${data}`, title: `Game data and the installed ${ch} build are both ${data}.` };
-  return { tone: 'warn', text: `DATA ${data} · GAME ${have}`, title: `The game data is for ${data} but ${ch} ${have} is installed. Press Refresh game data at the top.` };
+  if (!have) return { tone: 'none', text: `Data · ${ch} ${data}`, title: 'The launcher log does not say which build of this channel is installed, so the match cannot be checked.' };
+  if (have === data) return { tone: 'ok', text: `Synced · ${ch} ${data}`, title: `Game data and the installed ${ch} build are both ${data}.` };
+  return { tone: 'warn', text: `Data ${data} · game ${have}`, title: `The game data is for ${data} but ${ch} ${have} is installed. Press Refresh game data at the top.` };
 }

@@ -106,8 +106,8 @@ export async function initMiningPanel({ invoke, watch = { has: () => false, togg
         const tr = node('tr', key(g) === sel ? 'is-selected' : ''); tr.tabIndex = 0; tr.setAttribute('aria-selected', String(key(g) === sel));
         const c0 = node('td', 'cStar'); c0.append(starBtn(g));
         const name = node('td', 'cName'); name.append(node('span', null, g.base));
-        for (const e of g.els) { const f = formOf(e.name); if (f) name.append(node('span', 'tagSq dim', f.toUpperCase())); }
-        const by = node('td'); for (const k of g.kinds) by.append(node('span', 'tagSq dim', k === 'hand' ? 'HAND / ROC' : 'SHIP'));
+        for (const e of g.els) { const f = formOf(e.name); if (f) name.append(node('span', 'tagSq dim', f.charAt(0).toUpperCase() + f.slice(1).toLowerCase())); }
+        const by = node('td'); for (const k of g.kinds) by.append(node('span', 'tagSq dim', k === 'hand' ? 'Hand / ROC' : 'Ship'));
         tr.append(c0, name, bar(`${n.r > 0 ? '+' : ''}${n.r}`, Math.abs(el.resistance) / maxR, n.hard ? 'bad' : n.easy ? 'good' : ''), bar(String(n.i), el.instability / maxI, n.volatile ? 'bad' : n.touchy ? 'warn' : 'good'), by);
         const pick = () => { sel = key(g); paint(); };
         tr.addEventListener('click', pick); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });

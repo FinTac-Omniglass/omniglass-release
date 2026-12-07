@@ -5,7 +5,7 @@ import { parseImport, recognise, toJson, toCsv } from './owned.js';
 const $ = (id) => document.getElementById(id);
 const node = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const SHOWN = 150;
-const LABEL = { open: 'CAN TAKE', locked: 'LOCKED', unset: 'SET RANK', owned: 'OWNED', none: 'NO CONTRACT' };
+const LABEL = { open: 'Can take', locked: 'Locked', unset: 'Set rank', owned: 'Owned', none: 'No contract' };
 const TONE = { open: 'good', locked: 'bad', unset: 'dim', owned: 'good', none: 'dim' };
 
 export async function initBlueprintPanel({ invoke, getEvents, getLadders, getChoices, watch = { has: () => false, toggle: async () => {} }, owned: ownedApi = null, gotoRank = () => {} }) {
@@ -70,7 +70,7 @@ export async function initBlueprintPanel({ invoke, getEvents, getLadders, getCho
   function inspect(side, i, cs, has, ladders) {
     const head = node('div', 'inHead'), t = node('div');
     t.append(node('h3', 'inTitle', i.n), node('p', 'inSub', [slotLabel(i.t), i.g ? `Grade ${i.g}` : ''].filter(Boolean).join(' · ')));
-    head.append(t, has ? node('span', 'tagSq good', 'OWNED') : star(i, true));
+    head.append(t, has ? node('span', 'tagSq good', 'Owned') : star(i, true));
     side.append(head);
     if (!cs.length) { side.append(node('p', 'hint', 'No contract in the game files rewards this one.')); return; }
     const groups = [['open', 'Available now'], ['unset', 'Set your rank to check'], ['locked', 'Rank-gated']];

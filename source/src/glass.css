@@ -1,0 +1,165 @@
+/* OmniGlass OS 1.6: the omniglass.org 2.0 look. Loaded last (after style.css and instrument.css).
+   Calm see-through surfaces, 1px hairlines with a lighter top edge, rounded corners (12 / 10 / 7 px), sentence case,
+   Windows' own Bahnschrift and Segoe UI for type (the OmniGlass Prism files are not licensed for this repository), tabular numbers, and the accent kept for the one main button per pane, the active mark
+   and meter fills. Colours come from the theme variables in style.css, so all ten themes keep working. */
+
+
+:root {
+  /* the website's names, mapped onto this app's theme variables */
+  --bg-0: var(--v1-bg0); --bg-1: var(--v1-bg1); --bg-2: var(--v1-bg2); --bg-3: var(--v1-bg3);
+  --text-2: var(--dim); --frame: var(--v1-frame);
+  --glass-recess: color-mix(in oklab, var(--bg-0) 72%, transparent);
+  --glass-pane: color-mix(in oklab, var(--bg-1) 62%, transparent);   /* see-through: the star field stays in view */
+  --glass-raised: color-mix(in oklab, var(--bg-1) 92%, transparent);
+  --glass-hover: color-mix(in oklab, var(--bg-3) 70%, transparent);
+  --hair: color-mix(in oklab, var(--frame) 58%, rgba(255, 255, 255, .06));
+  --hair-specular: color-mix(in oklab, var(--text) 16%, var(--frame));
+  --r-panel: 12px; --r-card: 10px; --r-pill: 7px;
+  --accent-ink: #06090e;
+  --font-body: 'Bahnschrift', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; /* Windows faces: the OmniGlass Prism files are not licensed for this repository */
+  /* the 1.5 names, pointed at the same values so every older rule follows */
+  --display: var(--font-body); --sans: var(--font-body); --mono: 'Bahnschrift', 'Segoe UI', 'Cascadia Mono', Consolas, monospace;
+  --in-recess: var(--glass-recess); --in-canvas: var(--glass-pane); --in-raised: var(--glass-raised); --in-hover: var(--glass-hover);
+  --in-line: var(--hair); --in-ctrl: var(--hair); --in-text: var(--text); --in-muted: var(--text-2);
+  --in-dim: color-mix(in oklab, var(--text-2) 62%, transparent); --in-amber: var(--bronze-hi); --r: var(--r-pill);
+}
+
+/* ---- 1. Type: sentence case, one family, numbers in tabular figures ---- */
+body { font-family: var(--font-body); font-size: 13px; color: var(--text); }
+body, body * { text-transform: none !important; letter-spacing: 0 !important; text-shadow: none !important; }
+.num, .count, .events .t, td.num, .v, kbd, .ribbon .v, .dropCell .num { font-variant-numeric: tabular-nums lining-nums; }
+input::placeholder, textarea::placeholder { font-family: var(--font-body); color: var(--text-2); opacity: .8; }
+
+/* ---- 2. Title bar ---- */
+.titlebar { background: var(--glass-raised); border-bottom: 1px solid var(--hair); box-shadow: none; }
+.tbTitle { font: 700 13px var(--font-body); color: var(--text); }
+.modes { gap: 2px; padding: 2px; border: 1px solid var(--hair); border-radius: var(--r-pill); background: var(--glass-recess); }
+.modes button, .seg button, .setWrap .setTabs button { border: 1px solid transparent; border-radius: 5px; background: transparent; color: var(--text-2); font: 500 12px var(--font-body); box-shadow: none; }
+.modes button:hover, .seg button:hover, .setWrap .setTabs button:hover { color: var(--text); background: transparent; border-color: transparent; }
+.modes button[aria-checked="true"], .seg button[aria-pressed="true"], .setWrap .setTabs button[aria-selected="true"] {
+  color: var(--text); background: var(--bg-3); border-color: var(--hair); border-top-color: var(--hair-specular); box-shadow: none; }
+.seg { gap: 2px; padding: 2px; border: 1px solid var(--hair); border-radius: var(--r-pill); background: var(--glass-recess); }
+.setWrap .setTabs { gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--hair); }
+.pill { border: 1px solid var(--hair); border-radius: var(--r-pill) !important; background: var(--glass-recess); color: var(--text-2); font: 500 12px var(--font-body); box-shadow: none; }
+.pill::before { border-radius: 50% !important; }
+#theme { font: 500 12px var(--font-body); }
+
+/* ---- 3. Rail ---- */
+.dock { background: var(--glass-raised); border-right: 1px solid var(--hair); }
+.dock-tabs button { min-height: 54px; font: 500 10px var(--font-body); color: var(--text-2); }
+.dock-tabs button:hover { color: var(--text); background: transparent; }
+.dock-tabs button[aria-selected="true"] { color: var(--text); background: var(--glass-hover); }
+.dock-tabs button[aria-selected="true"]::before { top: 50%; bottom: auto; left: 4px; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%; background: var(--accent); }
+
+/* ---- 4. Controls: quiet buttons, one accent button per pane ---- */
+button, .setWrap button, .drawer button, .evSide button, .linkNudge button, #scanAll.primary, #kbBackup.primary, #updCheck.primary, #bgCopy.primary {
+  border: 1px solid var(--hair); border-radius: var(--r-pill) !important; background: var(--glass-recess); color: var(--text); font: 500 12.5px var(--font-body);
+  padding: 6px 12px; box-shadow: none; transition: none; }
+button:hover, .setWrap button:hover, .drawer button:hover, .evSide button:hover, .linkNudge button:hover { border-color: var(--hair-specular); background: var(--glass-hover); color: var(--text); }
+button.primary, .setWrap button.primary, .drawer button.primary, .linkNudge button.primary, #apply, .evSide .tmAdd button {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+button.primary:hover, .setWrap button.primary:hover, .drawer button.primary:hover, .linkNudge button.primary:hover, #apply:hover, .evSide .tmAdd button:hover {
+  background: color-mix(in oklab, var(--accent) 88%, white); border-color: var(--accent); color: var(--accent-ink); }
+button.danger, .setWrap button.danger { background: transparent; border-color: transparent; color: color-mix(in oklab, var(--bad) 80%, var(--text)); }
+button.linkish, .setWrap button.linkish, .drawer button.linkish, .evSide button.linkish { background: transparent; border-color: transparent; color: var(--accent); font: 500 12.5px var(--font-body); padding: 2px 4px; }
+.wc button, .wc button:hover { border-color: transparent; background: transparent; }
+input[type=text], input[type=number], input[type=search], select, textarea {
+  border: 1px solid var(--hair); border-radius: var(--r-pill) !important; background: var(--glass-recess); color: var(--text); font: 400 13px var(--font-body); }
+input[type=text]:focus, select:focus, textarea:focus { outline: none; border-color: var(--hair-specular); }
+input[type=checkbox] { width: 16px; height: 16px; border-radius: 4px !important; border-color: var(--hair-specular); }
+input[type=checkbox]::after { width: 8px; height: 8px; border-radius: 2px; background: var(--text); }
+input[type=checkbox]:checked { border-color: var(--text-2); background: var(--glass-hover); }
+.switch .knob { border-radius: 999px !important; border-color: var(--hair-specular); background: var(--glass-recess); }
+.switch .knob::after { border-radius: 50%; background: var(--text-2); }
+.switch input:checked + .knob { background: color-mix(in oklab, var(--accent) 32%, var(--bg-2)); border-color: color-mix(in oklab, var(--accent) 60%, transparent); }
+.switch input:checked + .knob::after { background: var(--text); }
+input[type=range] { accent-color: var(--accent); }
+
+/* ---- 5. Tags: a coloured dot and plain text, no boxes ---- */
+.tagSq { display: inline-flex; align-items: center; gap: 5px; padding: 0; border: 0 !important; background: none !important; font: 500 12px var(--font-body); color: var(--text-2); white-space: nowrap; }
+.tagSq::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; background: color-mix(in oklab, var(--text-2) 55%, transparent); }
+.tagSq.good { color: var(--text); } .tagSq.good::before { background: var(--good); }
+.tagSq.bad { color: var(--text); } .tagSq.bad::before { background: var(--bad); }
+.tagSq.amber { color: var(--text); } .tagSq.amber::before { background: var(--accent); }
+.tagSq + .tagSq, .cName span + .tagSq { margin-left: 10px; }
+
+/* ---- 6. Panes, tables and the inspector ---- */
+.main, .pane { background: transparent; }
+.wsPane, .evMain, .evSide, .setLeft, .setRight { background: var(--glass-pane); }
+.split > .wsPane + .wsPane, .setRight, .evSide { border-left: 1px solid var(--hair); }
+.wsBar, .evBar { border-bottom: 1px solid var(--hair); }
+.data-table thead th { background: var(--glass-raised); border-bottom: 1px solid var(--hair); font: 500 12px var(--font-body); color: var(--text-2); }
+.data-table tbody tr { border-bottom: 1px solid color-mix(in oklab, var(--hair) 70%, transparent); }
+.data-table tbody tr:hover { background: var(--glass-hover); }
+.data-table tbody tr.is-selected { background: var(--glass-hover); box-shadow: inset 2px 0 0 var(--hair-specular); }
+.data-table td { font-size: 13px; }
+.data-table tr.grpRow th, .grpH { background: var(--glass-raised); font: 600 12px var(--font-body); color: var(--text-2); border-bottom: 1px solid var(--hair); }
+.inTitle { font: 700 18px var(--font-body); color: var(--text); }
+.inSub { color: var(--text-2); }
+.inH { font: 600 12px var(--font-body); color: var(--text-2); }
+.inH.good { color: var(--text-2); }
+.inH.good::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: var(--good); vertical-align: 1px; }
+.ledRow { border-bottom: 1px solid color-mix(in oklab, var(--hair) 70%, transparent); }
+.ledRow:hover, .ledRow.is-selected { background: var(--glass-hover); }
+.ledTrack { color: var(--text-2); font-size: 12px; }
+.inspect .stat { border: 1px solid var(--hair); border-top-color: var(--hair-specular); border-radius: var(--r-card) !important; background: var(--glass-recess); }
+
+/* ---- 7. Events list: kind as a dot and plain text ---- */
+.events li { border-bottom: 1px solid color-mix(in oklab, var(--hair) 60%, transparent); }
+.events .t { color: var(--text-2); font-size: 12px; }
+.events .tg { display: inline-flex; align-items: center; gap: 6px; min-width: 128px; font: 500 12px var(--font-body); color: var(--text-2) !important; }
+.events .tg::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex: none; background: var(--text-2); }
+.events .tg.kill::before, .events .tg.good::before { background: var(--good); } .events .tg.pvp::before { background: #c084fc; }
+.events .tg.bad::before { background: var(--bad); } .events .tg.warn::before { background: var(--warn); }
+.events .tg.loc::before { background: color-mix(in oklab, var(--v1-cyan) 70%, var(--text-2)); } .events .tg.info::before { background: color-mix(in oklab, var(--text-2) 70%, transparent); }
+.events .rep { border: 0; border-radius: 5px !important; background: var(--glass-hover); color: var(--text-2); font-size: 11px; }
+.evSide .sideH, .sideH { font: 600 12px var(--font-body); color: var(--text-2); }
+
+/* ---- 8. Settings, drawer, dialogs ---- */
+.setCard { border-bottom: 1px solid var(--hair); }
+.cardH, summary.cardH { font: 600 14px var(--font-body); color: var(--text); }
+.kv dt { font: 500 12px var(--font-body); color: var(--text-2); }
+.kv dd { color: var(--text); }
+.drawer, .frDialog { border: 1px solid var(--hair); border-top-color: var(--hair-specular); border-radius: var(--r-panel) !important; background: var(--glass-raised); box-shadow: 0 18px 40px rgba(0, 0, 0, .45); }
+.linkNudge, .main > .bar { border: 1px solid var(--hair); border-top-color: var(--hair-specular); border-radius: var(--r-card) !important; background: var(--glass-pane); }
+.frDialog h2 { color: var(--text); font: 700 18px var(--font-body); }
+kbd.keycap { border: 1px solid var(--hair); border-top-color: var(--hair-specular); border-radius: 5px; background: var(--glass-recess); font: 600 12px var(--font-body); }
+.hudCanvas { border: 1px solid var(--hair); border-radius: var(--r-card); }
+.hudCanvas .hc { border-radius: 6px; font: 500 11px var(--font-body); }
+.legal p.small { font-size: 12px; line-height: 1.5; color: var(--text-2); }
+
+/* ---- 9. Events board: Today | All time, split by a hairline ---- */
+.teleBar { align-items: stretch; background: var(--glass-pane); border-bottom: 1px solid var(--hair); }
+.ribbon.board { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 0; align-items: start; flex: 1 1 auto; margin: 0; padding: 10px 16px 12px; }
+.bGroup { min-width: 0; padding: 0 18px; }
+.bGroup:first-child { padding-left: 0; }
+.bGroup.bAll { padding-right: 0; border-left: 1px solid var(--hair); }
+.bH { margin: 0 0 6px; font: 600 12px var(--font-body); color: var(--text-2); }
+.bStats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.bStat { min-width: 0; }
+.bStat dt { margin: 0 0 2px; font: 500 12px var(--font-body); color: var(--text-2); white-space: nowrap; }
+.ribbon.board .bStat dd.v { display: block; margin: 0; font: 600 20px var(--font-body); line-height: 1.15; color: var(--text); font-variant-numeric: tabular-nums; }
+.ribbon.board .bStat.zero dd.v { color: var(--text-2); opacity: .7; }
+.ribbon.board .bStat.bad dd.v { color: color-mix(in oklab, var(--bad) 72%, var(--text)); }
+.bStatSub { display: block; margin-top: 2px; font-size: 11.5px; color: var(--text-2); white-space: nowrap; }
+.bAllTop { display: flex; align-items: flex-end; gap: 14px; }
+.bHours { margin: 0; white-space: nowrap; }
+.ribbon.board .bHours b.v { display: inline; font: 600 26px var(--font-body); line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.ribbon.board .bHours.zero b.v { color: var(--text-2); }
+.bUnit { margin-left: 5px; font-size: 12px; color: var(--text-2); }
+.bAllTxt { display: grid; gap: 1px; min-width: 0; font-size: 12px; color: var(--text-2); }
+.bAllTxt span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bLine { margin: 8px 0 0; }
+.bLineWrap { position: relative; height: 30px; }
+.bLineWrap svg { display: block; width: 100%; height: 30px; overflow: visible; }
+.bLineWrap polyline { fill: none; stroke: color-mix(in oklab, var(--text) 72%, transparent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.bDot { position: absolute; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: color-mix(in oklab, var(--text) 72%, transparent); }
+.bDot::after { content: ""; position: absolute; inset: -6px; }
+.bDot.last { background: var(--accent); }
+.bLine figcaption { margin-top: 4px; font-size: 11.5px; color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 1100px) { .ribbon.board { grid-template-columns: minmax(0, 1fr); } .bGroup.bAll { margin-top: 10px; padding: 10px 0 0; border-left: 0; border-top: 1px solid var(--hair); } }
+
+/* ---- 10. Settings: each status line once. The right-hand pane (Live sync & bridge, Install snapshot) shows these
+   lines, copied there as they change, so the left-hand copies are hidden. They keep updating for the copy. ---- */
+#paneSet #linkState, #paneSet #wishState, #paneSet p.hint:has(> #envState), #paneSet p.hint:has(> #dataState) { display: none; }
+.ledTrack:empty { visibility: hidden; }

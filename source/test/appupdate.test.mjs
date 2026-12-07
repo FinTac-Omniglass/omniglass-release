@@ -12,7 +12,7 @@ test('the app is called OmniGlass OS [version] in the window title, the title ba
   assert.equal(appName('0.2.2'), 'OmniGlass OS [0.2.2]'); assert.equal(appName('0.2.2', true), 'OmniGlass OS [0.2.2 dev]'); assert.equal(appName('x'), 'OmniGlass OS');
   assert.match(rs, /format!\("OmniGlass OS \[\{\}\{\}\]", app\.package_info\(\)\.version/);
   assert.match(rs, /w\.set_title\(&app_name\(app\.handle\(\)\)\)/); assert.match(rs, /\.tooltip\(app_name\(app\.handle\(\)\)\)/);
-  assert.match(js, /document\.title = appName\(appVersion, devBuild\); \$\('tbTitle'\)\.textContent = document\.title\.toUpperCase\(\);/);
+  assert.match(js, /document\.title = appName\(appVersion, devBuild\); \$\('tbTitle'\)\.textContent = document\.title;/); // 1.6: shown as written, in sentence case
   assert.equal(conf.app.windows[0].title, 'OmniGlass OS');
   assert.equal(conf.productName, 'OmniGlass OS', 'v1 has its own install folder and installer name, so it never replaces a 0.2.x install');
 });

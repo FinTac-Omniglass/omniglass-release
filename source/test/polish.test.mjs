@@ -4,12 +4,12 @@ import { slotLabel, chanceStep } from '../src/blueprints/model.js';
 import { pipsFor, withUnlocks } from '../src/reputation/model.js';
 
 test('a blueprint class becomes a short slot label', () => {
-  assert.equal(slotLabel('Char_Armor_Torso'), 'TORSO');
-  assert.equal(slotLabel('Char_Armor_Helmet'), 'HELMET');
-  assert.equal(slotLabel('WeaponAttachment'), 'ATTACHMENT');
-  assert.equal(slotLabel('WeaponPersonal'), 'FPS WEAPON');
-  assert.equal(slotLabel('Char_Armor_Hands'), 'HANDS');
-  assert.equal(slotLabel('SomeNewThing'), 'SOME NEW THING');
+  assert.equal(slotLabel('Char_Armor_Torso'), 'Torso');
+  assert.equal(slotLabel('Char_Armor_Helmet'), 'Helmet');
+  assert.equal(slotLabel('WeaponAttachment'), 'Attachment');
+  assert.equal(slotLabel('WeaponPersonal'), 'FPS weapon');
+  assert.equal(slotLabel('Char_Armor_Hands'), 'Hands');
+  assert.equal(slotLabel('SomeNewThing'), 'Some new thing');
   assert.equal(slotLabel(''), '');
 });
 

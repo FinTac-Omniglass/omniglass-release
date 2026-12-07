@@ -1,8 +1,9 @@
 /* OmniGlass Desktop, in the look of OmniGlass on omniglass.org: near-black panels, bronze accent, spaced capitals, mono tags.
    No web fonts (the app only loads its own files), so the stacks fall back to the closest system faces. */
-:root { color-scheme: dark; --bg:#05080d; --panel:rgba(10,16,24,var(--cardA,.92)); --panel2:rgba(17,26,38,var(--cardA,.92)); --well:rgba(2,6,12,var(--cardA,.92)); --line:rgba(150,170,195,.2); --line2:rgba(150,170,195,.4);
-  --bronze:#e88b2e; --bronze-hi:#ffa94d; --bronze-lo:rgba(232,139,46,.38); --text:#e8ecf1; --dim:#8e9db0; --hi:#ffd9a6;
-  --accent:#ffa94d; --good:#5fd39a; --bad:#ff6a3d; --warn:#f0b35a;
+:root { color-scheme: dark; --bg:#050a18; --panel:rgba(10,18,38,var(--cardA,.92)); --panel2:rgba(16,27,54,var(--cardA,.92)); --well:rgba(3,6,14,var(--cardA,.92)); --line:rgba(150,170,195,.2); --line2:rgba(150,170,195,.4);
+  /* Royal Bureau (default, as on omniglass.org): royal navy surfaces, gold accent */
+  --bronze:#d9b44a; --bronze-hi:#e6c76f; --bronze-lo:rgba(217,180,74,.38); --text:#ecf1fb; --dim:#9eb0d2; --hi:#f4e6bd;
+  --accent:#e6c76f; --good:#5fd39a; --bad:#ff6a3d; --warn:#f0b35a;
   --display:'Chakra Petch','Bahnschrift','Segoe UI',system-ui,sans-serif; --mono:'JetBrains Mono','Cascadia Mono',Consolas,monospace; }
 * { box-sizing: border-box; }
 body { margin:0; padding:0 16px 96px; color:var(--text); font:14px/1.4 var(--display); display:flex; flex-direction:column; height:100vh;
@@ -196,9 +197,6 @@ input[type=file]::file-selector-button:hover { border-color:var(--bronze); color
 /* Cockpit themes: the existing palette variables, re-tinted. */
 /* The same thirteen themes as omniglass.org, under the same names (src/v1/model.js lists them; the old names
    crusader-ice and drake-phosphor are read as polar-ice and reactor-phosphor). */
-html[data-theme="polar-ice"] { --bronze:#38bdf8; --bronze-hi:#7dd3fc; --bronze-lo:rgba(56,189,248,.38); --accent:#7dd3fc; --hi:#e2e8f0; }
-html[data-theme="reactor-phosphor"] { --bronze:#34d399; --bronze-hi:#6ee7b7; --bronze-lo:rgba(52,211,153,.38); --accent:#6ee7b7; --hi:#d9f99d; }
-html[data-theme="night-ops-red"] { --bronze:#f43f5e; --bronze-hi:#fb7185; --bronze-lo:rgba(244,63,94,.38); --accent:#fb923c; --hi:#fecdd3; --bg:#0a0608; }
 /* Ship maker MFDs: accent, panel and text colours from the website's theme of the same name. */
 html[data-theme="drake-hazard"] { --bronze:#ff8a1f; --bronze-hi:#ffaf67; --bronze-lo:rgba(255,138,31,.38); --accent:#ffaf67; --hi:#ffdec0; --bg:#0b0805; --panel:rgba(18,13,8,var(--cardA,.92)); --panel2:rgba(26,19,12,var(--cardA,.92)); --well:rgba(7,5,3,var(--cardA,.92)); --text:#efe4d6; --dim:#b09a82; --v1-bg0:#0b0805; --v1-bg1:#120d08; --v1-bg2:#1a130c; --v1-bg3:#241a10; --v1-frame:#3b2a19; }
 html[data-theme="aegis-navy"] { --bronze:#ff4b55; --bronze-hi:#ff858b; --bronze-lo:rgba(255,75,85,.38); --accent:#ff858b; --hi:#ffcdcf; --bg:#050a14; --panel:rgba(8,16,31,var(--cardA,.92)); --panel2:rgba(13,23,41,var(--cardA,.92)); --well:rgba(3,6,12,var(--cardA,.92)); --text:#e4ebf5; --dim:#8fa0bb; --v1-bg0:#050a14; --v1-bg1:#08101f; --v1-bg2:#0d1729; --v1-bg3:#142036; --v1-frame:#1f2f4d; }
@@ -209,7 +207,7 @@ html[data-theme="anvil-olive"] { --bronze:#b5c95a; --bronze-hi:#cdda8f; --bronze
 html[data-theme="crusader-sky"] { --bronze:#8fd0ff; --bronze-hi:#b3dfff; --bronze-lo:rgba(143,208,255,.38); --accent:#b3dfff; --hi:#e0f2ff; --bg:#07101b; --panel:rgba(11,23,38,var(--cardA,.92)); --panel2:rgba(17,32,51,var(--cardA,.92)); --well:rgba(4,10,16,var(--cardA,.92)); --text:#eaf4ff; --dim:#98b0cb; --v1-bg0:#07101b; --v1-bg1:#0b1726; --v1-bg2:#112033; --v1-bg3:#182a41; --v1-frame:#24395a; }
 html[data-theme="argo-utility"] { --bronze:#ffd23f; --bronze-hi:#ffe07c; --bronze-lo:rgba(255,210,63,.38); --accent:#ffe07c; --hi:#fff2c9; --bg:#0a0a07; --panel:rgba(17,17,12,var(--cardA,.92)); --panel2:rgba(25,25,18,var(--cardA,.92)); --well:rgba(6,6,4,var(--cardA,.92)); --text:#f0eedf; --dim:#a8a48a; --v1-bg0:#0a0a07; --v1-bg1:#11110c; --v1-bg2:#191912; --v1-bg3:#222219; --v1-frame:#36352a; }
 html[data-theme="banu-violet"] { --bronze:#c77dff; --bronze-hi:#d9a7ff; --bronze-lo:rgba(199,125,255,.38); --accent:#d9a7ff; --hi:#efdbff; --bg:#0a0710; --panel:rgba(17,12,25,var(--cardA,.92)); --panel2:rgba(24,18,35,var(--cardA,.92)); --well:rgba(6,4,10,var(--cardA,.92)); --text:#eee6f7; --dim:#a596b8; --v1-bg0:#0a0710; --v1-bg1:#110c19; --v1-bg2:#181223; --v1-bg3:#21192f; --v1-frame:#34284a; }
-:root { --v1-bg0:#06090e; --v1-bg1:#0b1018; --v1-bg2:#111927; --v1-bg3:#182336; --v1-frame:#24344d; --v1-red:#f87171; --v1-green:#34d399; --v1-cyan:#7fe3f0; }
+:root { --v1-bg0:#050a18; --v1-bg1:#0a1226; --v1-bg2:#101b36; --v1-bg3:#182748; --v1-frame:#26386a; --v1-red:#f87171; --v1-green:#34d399; --v1-cyan:#7fe3f0; }
 
 /* Shell: 44px top bar, then a 64px left rail beside the content. */
 body { padding:0; overflow:hidden; }

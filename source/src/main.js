@@ -18,7 +18,7 @@ import { initFirstRun } from './firstrun/guide.js';
 import { initWalletPanel } from './wallet/panel.js';
 import { initReport } from './report/panel.js';
 import { shardHistory, shardInfo, cleanBad, toggleBad } from './shard/model.js';
-import { eventTag, ribbonCells, killDeath, syncPill, cleanTheme } from './v1/model.js';
+import { eventTag, ribbonCells, todayCells, killDeath, syncPill, cleanTheme } from './v1/model.js';
 import { eventsFromFiles, historyLine, historyKey, parseDoneList } from './history/model.js';
 import { playCockpitChirp } from './v1/audio.js';
 import { syncState } from './shell/sync.js';
@@ -34,7 +34,7 @@ import { searchElements } from './mining/model.js';
 import { filterEvents, eventsToText } from './events/filter.js';
 import { isNoop, foldRepeats, humanShard, kindOf, hideNoise } from './events/tidy.js';
 import { initSettingsTabs } from './settingsTabs.js';
-import { PLAY_KEY, playDoneKey, stampOf, sessionFrom, parsePlay, serializePlay, addSession, totals as playTotals, hoursText, sessionEvent, parsePlayDone } from './playtime/model.js';
+import { PLAY_KEY, playDoneKey, stampOf, sessionFrom, parsePlay, serializePlay, addSession, totals as playTotals, hoursText, weeklyHours, allTimeLines, sessionEvent, parsePlayDone } from './playtime/model.js';
 import { parseConfig, serializeConfig, makeToken, sinkUrl, createSinkReader } from './scmdb/sink.js';
 import { envOf, isTestEnv, envLabel, parseSkipTest } from './events/env.js';
 import { namesFromFiles, doneKey, parseDone } from './blueprints/backlogs.js';
@@ -230,7 +230,7 @@ const devBuild = await invoke('dev_build').then((v) => v === true).catch(() => f
 if (devBuild) for (const e of document.querySelectorAll('[data-dev]')) e.classList.remove('hidden');
 // The app's name carries its version: OmniGlass OS [0.2.2] (the window title and the title bar)
 const appVersion = await invoke('app_version').catch(() => '');
-document.title = appName(appVersion, devBuild); $('tbTitle').textContent = document.title.toUpperCase();
+document.title = appName(appVersion, devBuild); $('tbTitle').textContent = document.title;
 initUpdates({ invoke, listen, devBuild, version: appVersion });
 let webError = ''; // why the in-window web view could not start, for Report a problem
 // Settings › Report a problem (versions, scaling, sizes, which view is open; nothing personal).
@@ -321,7 +321,7 @@ function render() {
     if (d.tip) li.title = d.tip;
     const t = document.createElement('span'); t.className = 't'; t.textContent = clock(e.ts);
     const row = document.createElement('span'); row.className = 'row1';
-    const tg = quiet ? { tag: 'HANGAR', cls: 'loc' } : eventTag(e), g = document.createElement('span'); g.className = 'tg ' + tg.cls; g.textContent = `[${tg.tag}]`;
+    const tg = quiet ? { tag: 'Hangar', cls: 'loc' } : eventTag(e), g = document.createElement('span'); g.className = 'tg ' + tg.cls; g.textContent = tg.tag;
     const l = document.createElement('span'); l.className = 'l'; l.textContent = d.label;
     const x = document.createElement('span'); x.className = 'd'; x.textContent = d.detail;
     row.append(g, l, x);
@@ -337,18 +337,24 @@ function render() {
   const s = summarize(events, { today: true });
   const sum = $('summary');
   sum.textContent = '';
-  for (const c of ribbonCells(s)) {
-    const cell = document.createElement('div'); cell.className = 'cell ' + c.cls + (c.v ? '' : ' zero'); cell.title = 'Today';
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = c.k;
-    const v = document.createElement('span'); v.className = 'v'; v.textContent = String(c.v);
-    cell.append(k, v); sum.append(cell);
-  }
-  // All-time hours played, after today's counts.
-  { const t = playTotals(playMap), cell = document.createElement('div'); cell.className = 'cell played' + (t.min ? '' : ' zero');
-    cell.title = t.sessions ? `All time: ${t.sessions.toLocaleString('en-US')} game session${t.sessions === 1 ? '' : 's'} since ${new Date(t.since).toLocaleDateString()}, from your game logs on this PC.` : 'All time, from your game logs on this PC.';
-    const k = document.createElement('span'); k.className = 'k'; k.textContent = 'Hours played';
-    const v = document.createElement('span'); v.className = 'v'; v.textContent = hoursText(t.min);
-    cell.append(k, v); sum.append(cell); }
+  sum.classList.add('board');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  // Today: what this game day's log has shown so far.
+  { const g = el('div', 'bGroup bToday'), dl = el('dl', 'bStats'); g.append(el('h4', 'bH', 'Today'));
+    for (const c of todayCells(s)) {
+      const d = el('div', 'bStat' + (c.v ? '' : ' zero') + (c.tone ? ' ' + c.tone : '')); d.append(el('dt', null, c.k), el('dd', 'v', String(c.v)));
+      if (c.sub) d.append(el('span', 'bStatSub', c.sub)); dl.append(d);
+    }
+    g.append(dl); sum.append(g); }
+  // All time: every game session read from your logs on this PC, old ones included.
+  { const t = playTotals(playMap), lines = allTimeLines(t), g = el('div', 'bGroup bAll'); g.append(el('h4', 'bH', 'All time'));
+    g.title = 'Time in Star Citizen across every game session read from your logs on this PC, old ones included.';
+    const top = el('div', 'bAllTop'), big = el('p', 'bHours' + (t.min ? '' : ' zero')); big.append(el('b', 'v', hoursText(t.min)), el('span', 'bUnit', 'h played'));
+    const txt = el('div', 'bAllTxt'); if (lines.sessions) txt.append(el('span', null, lines.sessions)); if (lines.since) txt.append(el('span', null, lines.since));
+    top.append(big, txt); g.append(top);
+    const wk = weeklyHours(playMap, Date.now(), 12);
+    if (wk.length >= 2) g.append(hoursLine(wk));
+    sum.append(g); }
   paintShard();
 }
 // Session sidebar: timers and the watchlist. (The kill/death numbers are in the strip at the top.)
@@ -794,7 +800,7 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
     if (view !== 'web') return;
     if (e.clientY > document.querySelector('.titlebar').getBoundingClientRect().bottom) invoke('os_embed_focus').catch(() => {});
   });
-  try { const n = await window.__TAURI__.app?.getName?.(); if (/\(dev\)/i.test(n || '')) $('tbTitle').textContent = 'OMNIGLASS OS v1 (dev)'; } catch { /* the app name is not available to this window */ }
+  try { const n = await window.__TAURI__.app?.getName?.(); if (/\(dev\)/i.test(n || '')) $('tbTitle').textContent = 'OmniGlass OS (dev)'; } catch { /* the app name is not available to this window */ }
   const paint = async () => {
     let meta = null; try { meta = JSON.parse((await invoke('read_store', { name: 'data-meta.json' })) || 'null'); } catch { /* none yet */ }
     const s = syncState(meta, install), el = $('syncBadge');
@@ -868,7 +874,7 @@ const sdReader = createSinkReader();
 let sdAdded = 0, sdLast = '', sdMsgs = 0, sdKind = '', sdSeen = 0, sdIgnored = 0;
 const sdSay = (t) => { $('sdMsg').textContent = t; };
 const sdCount = () => { $('sdCount').textContent = !sdCfg.on ? '' : `Received from scmdb since the app started: ${sdMsgs} message${sdMsgs === 1 ? '' : 's'}${sdMsgs ? ` (${sdIgnored} not about blueprints${sdKind ? `; last blueprint message: ${sdKind}, ${sdSeen} name${sdSeen === 1 ? '' : 's'}` : '; no blueprint message yet'})` : ''}. New blueprints added: ${sdAdded}${sdAdded ? `, last: ${sdLast}` : ''}.`; };
-const sdPaint = () => { sdCount(); $('sdOn').checked = sdCfg.on; $('sdUrl').value = sdCfg.on ? sinkUrl(sdCfg.port, sdCfg.token) : ''; document.querySelector('#scmdbBox summary').textContent = `Advanced: scmdb live sync (${sdCfg.on ? 'on' : 'off'})`; };
+const sdPaint = () => { sdCount(); $('sdOn').checked = sdCfg.on; $('sdUrl').value = sdCfg.on ? sinkUrl(sdCfg.port, sdCfg.token) : ''; document.querySelector('#scmdbBox summary').textContent = `Advanced: SCMDB live sync (${sdCfg.on ? 'on' : 'off'})`; };
 const sdSave = () => invoke('write_store', { name: 'scmdb.json', text: serializeConfig(sdCfg) }).catch(() => {});
 async function sdApply() {
   sdPaint();
@@ -1013,3 +1019,20 @@ function paintHudCanvas() {
 paintHudCanvas();
 window.addEventListener('storage', (e) => { if (e.key === HUD_KEY) paintHudCanvas(); });
 $('tabSet').addEventListener('click', paintHudCanvas);
+
+// All time: hours per week as a thin line, a dot per week (hover for the week and hours), the newest in the accent.
+function hoursLine(weeks) {
+  const NS = 'http://www.w3.org/2000/svg', W = 240, H = 30, pad = 3, n = weeks.length, hi = Math.max(0.1, ...weeks.map((w) => w.h));
+  const fig = document.createElement('figure'); fig.className = 'bLine';
+  const wrap = document.createElement('div'); wrap.className = 'bLineWrap';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', 'Hours played per week');
+  const pts = weeks.map((w, i) => [pad + i * (W - 2 * pad) / (n - 1), H - pad - w.h / hi * (H - 2 * pad)]);
+  const pl = document.createElementNS(NS, 'polyline'); pl.setAttribute('points', pts.map((q) => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')); svg.append(pl);
+  wrap.append(svg);
+  weeks.forEach((w, i) => { const d = document.createElement('i'); d.className = 'bDot' + (i === n - 1 ? ' last' : ''); d.style.left = (pts[i][0] / W * 100).toFixed(2) + '%'; d.style.top = (pts[i][1] / H * 100).toFixed(2) + '%';
+    d.title = `Week of ${new Date(w.start).toLocaleDateString('en-US', { day: 'numeric', month: 'short' })}: ${w.h.toFixed(1)} h`; wrap.append(d); });
+  const peak = weeks.reduce((a, w) => (w.h > a.h ? w : a), weeks[0]);
+  const cap = document.createElement('figcaption'); cap.textContent = `Per week · ${n} weeks · busiest ${peak.h.toFixed(1)} h · this week ${weeks[n - 1].h.toFixed(1)} h`;
+  fig.append(wrap, cap); return fig;
+}

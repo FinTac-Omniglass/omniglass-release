@@ -38,7 +38,7 @@ test('watching list: cleaned, capped, and turned into drawer lines', () => {
   assert.deepEqual(cleanWatch('x'), []); assert.deepEqual(cleanWatch([null, { n: '' }]), []);
   const w = cleanWatch([{ n: 'Core', got: false, st: 'open', via: 'HH: Simple Hit', p: 14.4, need: '' }, { n: 'Odd', st: 'bogus', p: 900 }]);
   assert.equal(w[0].p, 14); assert.equal(w[1].st, 'none'); assert.equal(w[1].p, 100);
-  assert.deepEqual(watchLine(w[0]), { label: 'Core', detail: 'CAN TAKE · HH: Simple Hit · 14%', tone: 'good' });
+  assert.deepEqual(watchLine(w[0]), { label: 'Core', detail: 'Can take · HH: Simple Hit · 14%', tone: 'good' });
   assert.equal(watchLine({ n: 'A', got: true }).detail, 'Received');
   assert.equal(watchLine({ n: 'B', got: false, st: 'locked', via: 'X: Y', p: 5, need: 'Sr. Contractor' }).tone, 'bad');
   assert.match(watchLine({ n: 'B', got: false, st: 'locked', via: 'X: Y', p: 5, need: 'Sr. Contractor' }).detail, /needs Sr\. Contractor/);

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { eventTag, ribbonCells, killDeath, syncPill, cleanTheme, THEMES } from '../src/v1/model.js';
 
 test('v1: event tags match the mockup wording', () => {
-  assert.equal(eventTag({ type: 'vehicle_destroyed', ownKill: true, ownerId: '0' }).tag, 'HOSTILE DOWN');
-  assert.equal(eventTag({ type: 'vehicle_destroyed', ownKill: true, ownerId: '9' }).tag, 'PVP KILL');
-  assert.equal(eventTag({ type: 'vehicle_destroyed', ownShip: true }).tag, 'SHIP LOST');
-  assert.equal(eventTag({ type: 'incapacitated', dead: true }).tag, 'DIED');
-  assert.equal(eventTag({ type: 'jurisdiction' }).tag, 'LOCATION CHANGE');
-  assert.equal(eventTag({ type: 'mission_end', completion: 'Fail' }).tag, 'MISSION FAIL');
-  assert.equal(eventTag({}).tag, 'LOG');
+  assert.equal(eventTag({ type: 'vehicle_destroyed', ownKill: true, ownerId: '0' }).tag, 'Hostile down');
+  assert.equal(eventTag({ type: 'vehicle_destroyed', ownKill: true, ownerId: '9' }).tag, 'PvP kill');
+  assert.equal(eventTag({ type: 'vehicle_destroyed', ownShip: true }).tag, 'Ship lost');
+  assert.equal(eventTag({ type: 'incapacitated', dead: true }).tag, 'Died');
+  assert.equal(eventTag({ type: 'jurisdiction' }).tag, 'Location change');
+  assert.equal(eventTag({ type: 'mission_end', completion: 'Fail' }).tag, 'Mission fail');
+  assert.equal(eventTag({}).tag, 'Log');
 });
 
 test('v1: seven TODAY cells, kill/death numbers, sync pill and themes', () => {
@@ -18,26 +18,26 @@ test('v1: seven TODAY cells, kill/death numbers, sync pill and themes', () => {
   assert.equal(ribbonCells(null).length, 7);
   assert.deepEqual(killDeath(s), { pve: 6, pvp: 1, deaths: 2, kills: 7, kd: 3.5, share: 7 / 9 });
   assert.equal(killDeath({}).kd, null);
-  assert.deepEqual(syncPill({ linked: true, syncOn: true, pending: 0, channel: 'live', build: '4.10.3' }), { text: 'SYNCED · LIVE 4.10.3 · 0 WAITING', cls: 'ok', open: false });
+  assert.deepEqual(syncPill({ linked: true, syncOn: true, pending: 0, channel: 'live', build: '4.10.3' }), { text: 'Synced · LIVE 4.10.3 · 0 waiting', cls: 'ok', open: false });
   assert.equal(syncPill({ linked: false }).open, true);
-  assert.equal(syncPill({ linked: true, syncOn: true, pending: 3 }).text, 'SYNCING · LIVE · 3 WAITING');
-  assert.equal(cleanTheme('nope'), 'bureau-amber'); assert.equal(cleanTheme(null), 'bureau-amber');
+  assert.equal(syncPill({ linked: true, syncOn: true, pending: 3 }).text, 'Syncing · LIVE · 3 waiting');
+  assert.equal(cleanTheme('nope'), 'royal-bureau'); assert.equal(cleanTheme(null), 'royal-bureau');
 });
 
-test('themes: the same thirteen as omniglass.org, each with colours and a picker entry; old names still open', async () => {
+test('themes: the same ten as omniglass.org, each with colours and a picker entry; retired and old names open Royal Bureau', async () => {
   const { readFileSync } = await import('node:fs');
-  const SITE = ['bureau-amber', 'polar-ice', 'reactor-phosphor', 'night-ops-red', 'drake-hazard', 'aegis-navy', 'origin-gilt', 'rsi-blue', 'misc-teal', 'anvil-olive', 'crusader-sky', 'argo-utility', 'banu-violet'];
+  const SITE = ['royal-bureau', 'drake-hazard', 'aegis-navy', 'origin-gilt', 'rsi-blue', 'misc-teal', 'anvil-olive', 'crusader-sky', 'argo-utility', 'banu-violet'];
   assert.deepEqual(THEMES.map(([k]) => k), SITE);
   const css = readFileSync(new URL('../src/style.css', import.meta.url), 'utf8'), html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
   for (const [id, name, group] of THEMES) {
     assert.equal(cleanTheme(id), id);
-    if (id !== 'bureau-amber') assert.ok(css.includes(`html[data-theme="${id}"] { --bronze:`), id); // bureau-amber is the default palette
+    if (id !== 'royal-bureau') assert.ok(css.includes(`html[data-theme="${id}"] { --bronze:`), id); // royal-bureau is the default palette
     assert.ok(html.includes(`<option value="${id}">${name}</option>`), id);
     if (group) assert.ok(html.includes(`<optgroup label="${group}">`));
   }
-  assert.equal(cleanTheme('crusader-ice'), 'polar-ice');
-  assert.equal(cleanTheme('drake-phosphor'), 'reactor-phosphor');
-  assert.equal((html.match(/<option value="[a-z-]+">[^<]+<\/option>/g) || []).filter((o) => SITE.some((id) => o.includes(`"${id}"`))).length, 13);
+  for (const old of ['bureau-amber', 'polar-ice', 'reactor-phosphor', 'night-ops-red', 'crusader-ice', 'drake-phosphor']) assert.equal(cleanTheme(old), 'royal-bureau', old);
+  for (const gone of ['polar-ice', 'reactor-phosphor', 'night-ops-red']) assert.ok(!css.includes(`html[data-theme="${gone}"]`), gone);
+  assert.equal((html.match(/<option value="[a-z-]+">[^<]+<\/option>/g) || []).filter((o) => SITE.some((id) => o.includes(`"${id}"`))).length, 10);
 });
 
 test('reputation: Affinity ladders are not shown', async () => {
