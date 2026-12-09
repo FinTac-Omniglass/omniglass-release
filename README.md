@@ -114,17 +114,17 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.7.0 <sub>(2026-12-07)</sub>
+## Latest release: 1.7.1 <sub>(2026-12-09)</sub>
 
-A quieter title bar. It now holds only the view switch (In-game HUD, Local engine, OmniOps web) and the window buttons, the same clean-up as omniglass.org's top bar.
+The overlay's Watching card now shows the materials your website Goals still need.
 
-### Title bar
-- The **theme** picker moved to **Settings › Profile & sync › Display**.
-- The **sync status pill** and its drop-down are gone. What was in the drop-down (Game.log status, your pairing code with Copy and New code, game data status, and Open the web companion) is now at the top of **Settings › Profile & sync › Link with omniglass.org**.
-- The **shard pill** is gone. Your shard is still on the Events tab, where you can note it and mark it as bad.
+### Overlay
+- The **Watching** card lists the materials still to get for the crafts you planned and the Wikelo contracts you picked on omniglass.org. They follow your pins, wishlist and minerals, 12 lines in all.
+- Goal lines are plain lines. They can't be pinned.
+- They are kept on this PC, so they still show when the website can't be reached.
 
-### Linking
-- **Show my code** (the banner on a PC that isn't linked yet) opens Settings › Profile & sync with the pairing code ready to copy.
+### Watching list in the main window
+- Each line's detail is shown, which also fixes pinned minerals showing no detail there.
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->

@@ -102,6 +102,11 @@ function sendSnapshot() {
 
 // Your website wishlist (blueprints only), read through the linked profile. It fills the overlay's Watching list after your own pins.
 let wishNames = [];
+// Materials still to get for your website Goals (planned crafts and the Wikelo contracts you picked), read with the wishlist.
+// Kept on this PC so the overlay still shows them when the website cannot be reached.
+const GOALS_KEY = 'og.goals.v1';
+let goalLines = (() => { try { const v = JSON.parse(localStorage.getItem(GOALS_KEY)); return Array.isArray(v) ? v.slice(0, 12) : []; } catch { return []; } })();
+const goalRows = () => goalLines.map((g) => ({ n: g.n, got: false, st: 'goal', via: g.via || '', p: 0, need: '', k: '', kind: 'goal' }));
 // Two-way sync with the website (only while linked and sending is on). Up: owned blueprint names not sent yet (add-only) and
 // ranks changed here. Down: owned names from the website are added here, and ranks chosen there win when they are newer.
 // What was sent (or received) is remembered on this PC so nothing is sent twice and nothing echoes back.
@@ -145,6 +150,7 @@ async function refreshWishlist() {
   syncUp();
   const r = st.ok ? { ok: true, names: st.wishlist, message: '' } : await link.wishlist().catch(() => ({ ok: false, names: [], message: '' }));
   if (r.ok) wishNames = r.names;
+  if (st.ok) { goalLines = st.goals || []; try { localStorage.setItem(GOALS_KEY, JSON.stringify(goalLines)); } catch { /* storage full */ } }
   const used = wishKeys({ names: wishNames, items: bp?.items() || [], watch, owned: new Set(ownedMap().keys()) }).length;
   loadwish.refresh();
   $('wishState').textContent = r.ok ? (wishNames.length ? `Website wishlist: ${wishNames.length} blueprint${wishNames.length === 1 ? '' : 's'}, ${used} shown in the overlay.` : 'Your website wishlist has no blueprints waiting.') : r.message;
@@ -153,7 +159,8 @@ async function refreshWishlist() {
 
 function sendWatch() {
   const wishes = wishKeys({ names: wishNames, items: bp?.items() || [], watch, owned: new Set(ownedMap().keys()) });
-  const list = [...watchSummary({ items: bp?.items() || [], watch: [...watch, ...wishes], events, ladders: rep.ladders(), choices: rep.choices(), owned: new Set(ownedMap().keys()) }), ...oreSummary({ data: mining?.data() || null, watch: oreWatch })];
+  // Your pins and wishlist first, then minerals, then the materials your website Goals still need (the card shows 12 lines).
+  const list = [...watchSummary({ items: bp?.items() || [], watch: [...watch, ...wishes], events, ladders: rep.ladders(), choices: rep.choices(), owned: new Set(ownedMap().keys()) }), ...oreSummary({ data: mining?.data() || null, watch: oreWatch }), ...goalRows()].slice(0, 12);
   emit('overlay-watch', list).catch(() => {});
   paintSideWatch(list);
 }
@@ -376,11 +383,11 @@ function paintSideTimers() {
 }
 function paintSideWatch(list) {
   const ol = $('sideWatch'); if (!ol) return; ol.textContent = '';
-  if (!list.length) { const li = document.createElement('li'); li.className = 'dim'; li.textContent = 'Pin blueprints or minerals to watch them here.'; ol.append(li); return; }
+  if (!list.length) { const li = document.createElement('li'); li.className = 'dim'; li.textContent = 'Pin blueprints or minerals to watch them here. Materials for your Goals on omniglass.org show here too once this PC is linked.'; ol.append(li); return; }
   for (const w of list.slice(0, 12)) {
     const li = document.createElement('li'); li.className = w.got ? 'got' : '';
     const a = document.createElement('span'); a.textContent = w.n;
-    const b = document.createElement('span'); b.className = 'r'; b.textContent = w.got ? 'owned' : w.kind === 'bp' ? (w.p ? `${w.p}% · ${w.st}` : w.st === 'none' ? 'no contract' : w.st) : (w.detail || '');
+    const b = document.createElement('span'); b.className = 'r'; b.textContent = w.got ? 'owned' : w.kind === 'bp' ? (w.p ? `${w.p}% · ${w.st}` : w.st === 'none' ? 'no contract' : w.st) : (w.via || '');
     li.append(a, b); ol.append(li);
   }
 }

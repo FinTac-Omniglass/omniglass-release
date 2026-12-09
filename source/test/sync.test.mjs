@@ -35,7 +35,7 @@ test('state: parsed safely, and only website ranks newer than this PC\'s are tak
   const s = parseState(JSON.stringify({ owned: ['A', 'A', '', 5, 'B\u0007C'], ranks: { 'A|S': { rank: 'Contractor', at: 90 }, 'B|S': { rank: 'Rookie', at: 10 }, 'bad id!': { rank: 'x', at: 1 } }, wishlist: [{ n: 'W' }] }));
   assert.deepEqual(s.owned, ['A', 'B C']); assert.deepEqual(s.wishlist, ['W']); assert.deepEqual(Object.keys(s.ranks), ['A|S', 'B|S']);
   assert.deepEqual(newerRanks(s.ranks, { 'B|S': 'Hunter' }, { 'A|S': 50, 'B|S': 20 }), [{ id: 'A|S', rank: 'Contractor', at: 90 }]);
-  for (const bad of ['', 'x', '[]', '{"owned":"a","ranks":[]}']) assert.deepEqual(parseState(bad), { owned: [], ranks: {}, wishlist: [], accepts: [] });
+  for (const bad of ['', 'x', '[]', '{"owned":"a","ranks":[]}']) assert.deepEqual(parseState(bad), { owned: [], ranks: {}, wishlist: [], goals: [], accepts: [] });
 });
 
 test('client: sync events wait in the queue only while linked; state() reads the state address and a dead token unlinks', async () => {
@@ -57,4 +57,12 @@ test('wiring: the main window syncs both ways on the ten-minute read, after chan
   assert.match(js, /setTimeout\(\(\) => syncUp\(\), 0\)/);
   const panel = readFileSync(new URL('../src/reputation/panel.js', import.meta.url), 'utf8');
   assert.match(panel, /at\[l\.id\] = Date\.now\(\);/); assert.match(panel, /save\('reputation\.json', \{ dir, choices, at \}\)/);
+});
+
+test('state: goal lines from the website Goals, cleaned and at most 12', () => {
+  const goals = [{ n: 'Iron', via: '0.4 SCU left · for Test helmet' }, { n: '' }, { n: 'A\u0007B', via: 7 }, ...Array.from({ length: 20 }, () => ({ n: 'm' }))];
+  const s = parseState(JSON.stringify({ goals }));
+  assert.equal(s.goals.length, 11, 'empty names dropped from the first 12');
+  assert.deepEqual(s.goals.slice(0, 2), [{ n: 'Iron', via: '0.4 SCU left · for Test helmet' }, { n: 'A B', via: '' }]);
+  assert.deepEqual(parseState(JSON.stringify({ goals: 'x' })).goals, []);
 });

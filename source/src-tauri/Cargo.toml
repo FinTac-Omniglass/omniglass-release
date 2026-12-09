@@ -1,6 +1,6 @@
 [package]
 name = "omniglass-desktop"
-version = "1.7.0"
+version = "1.7.1"
 license = "GPL-3.0-only"
 description = "OmniGlass Desktop: reads Game.log only. No game memory access, no input sending, no game-file edits."
 edition = "2021"

@@ -33,7 +33,7 @@ export function createFeed({ max = MAX_SHOWN, ttl = TOAST_MS } = {}) {
   };
 }
 
-const STATES = new Set(['open', 'locked', 'unset', 'none', 'ore']);
+const STATES = new Set(['open', 'locked', 'unset', 'none', 'ore', 'goal']);
 /** Keep only plain, short fields from the "watching" list sent by the main window. */
 export function cleanWatch(list) {
   if (!Array.isArray(list)) return [];
@@ -41,7 +41,7 @@ export function cleanWatch(list) {
     n: w.n.slice(0, 100), got: w.got === true, st: STATES.has(w.st) ? w.st : 'none',
     via: typeof w.via === 'string' ? w.via.slice(0, 120) : '', p: Number.isFinite(w.p) ? Math.max(0, Math.min(100, Math.round(w.p))) : 0,
     need: typeof w.need === 'string' ? w.need.slice(0, 80) : '',
-    k: typeof w.k === 'string' ? w.k.slice(0, 100) : '', kind: w.kind === 'ore' ? 'ore' : 'bp'
+    k: typeof w.k === 'string' ? w.k.slice(0, 100) : '', kind: w.kind === 'ore' || w.kind === 'goal' ? w.kind : 'bp'
   }));
 }
 
@@ -50,6 +50,7 @@ const STATE_WORD = { open: 'Can take', locked: 'Locked', unset: 'Set rank' };
 export function watchLine(w) {
   if (w.got) return { label: w.n, detail: 'Received', tone: 'good' };
   if (w.st === 'ore') return { label: w.n, detail: w.via, tone: 'info' };
+  if (w.st === 'goal') return { label: w.n, detail: w.via, tone: 'info' }; // a material still to get for your website Goals
   if (w.st === 'none') return { label: w.n, detail: 'No contract in the game files rewards this', tone: 'info' };
   const need = w.need ? ` (needs ${w.need})` : '';
   return { label: w.n, detail: `${STATE_WORD[w.st]} · ${w.via}${need} · ${w.p}%`, tone: w.st === 'open' ? 'good' : w.st === 'locked' ? 'bad' : 'warn' };

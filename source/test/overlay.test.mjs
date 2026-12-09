@@ -44,3 +44,10 @@ test('watching list: cleaned, capped, and turned into drawer lines', () => {
   assert.match(watchLine({ n: 'B', got: false, st: 'locked', via: 'X: Y', p: 5, need: 'Sr. Contractor' }).detail, /needs Sr\. Contractor/);
   assert.equal(watchLine({ n: 'C', got: false, st: 'none' }).tone, 'info');
 });
+
+test('overlay: Goals materials show in Watching as plain lines, never pinnable', () => {
+  const [g] = cleanWatch([{ n: 'Wikelo Favor', st: 'goal', kind: 'goal', via: '× 50 left · for Wikelo · Asgard Fight Mod', k: '' }]);
+  assert.equal(g.kind, 'goal'); assert.equal(g.st, 'goal'); assert.equal(g.k, '');
+  assert.deepEqual(watchLine(g), { label: 'Wikelo Favor', detail: '× 50 left · for Wikelo · Asgard Fight Mod', tone: 'info' });
+  assert.equal(cleanWatch([{ n: 'x', kind: 'weird' }])[0].kind, 'bp');
+});
