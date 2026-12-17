@@ -116,7 +116,11 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <!-- latest-release:start -->
 ## Latest release: 1.7.2 <sub>(2026-12-17)</sub>
 
-Links now open in your default browser.
+The first code-signed release, and links now open in your default browser.
+
+### Code signing
+- The installer and the app are code-signed. To check, right-click the installer, open **Properties › Digital Signatures**, and the signature should show as OK.
+- Windows SmartScreen may still warn for a while, until the new signature builds a reputation. If it does, check the signature or the SHA-256 checksum, then choose **More info › Run anyway**.
 
 ### Links
 - Links on the website inside the app that open a new tab (GitHub Discussions, the wiki's View original, source credits and others) did nothing when clicked. They now open in your default browser.
@@ -136,7 +140,7 @@ Links now open in your default browser.
 3. Run the installer. The app updates itself from `latest.json` in each release.
 
 > [!NOTE]
-> The installer is not yet code-signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway** if the checksum matches.
+> From 1.7.2 the installer and the app are code-signed: right-click the installer, **Properties → Digital Signatures**, and the signature should show as OK. Windows SmartScreen may still warn for a while until the new signature builds a reputation. If it does and the signature or the checksum checks out, choose **More info → Run anyway**.
 
 ## Source code
 
@@ -152,7 +156,7 @@ npm test
 npm run build -- --config "{\"bundle\":{\"createUpdaterArtifacts\":false}}"
 ```
 
-Your build is unsigned and won't auto-update; that's expected. Only the official releases here are signed for updates.
+Your build is not code-signed and won't auto-update; that's expected. Only the official releases here are code-signed and signed for updates.
 
 <br>
 
