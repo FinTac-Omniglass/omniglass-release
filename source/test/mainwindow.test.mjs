@@ -11,8 +11,8 @@ test('the app window has both web companion buttons, wired to their commands', (
 test('the tray opens the app window; the website is a menu entry and a button', () => {
   assert.match(rs, /show_main\(tray\.app_handle\(\)\)/);
   assert.match(rs, /"site" => show_site\(app\)/);
-  assert.match(rs, /generate_handler!\[[^\]]*open_site, open_site_browser/);
-  assert.equal((rs.match(/window\.label\(\) != "main"/g) || []).length, 21); // only the app window may ask (plus four upkeep commands) (open_site, open_site_browser, read_launcher_log, scmdb_listen, scmdb_stop, p4k_check, scan_backups, four fieldnotes commands)
+  assert.match(rs, /generate_handler!\[[^\]]*open_site, open_site_browser, open_link/);
+  assert.equal((rs.match(/window\.label\(\) != "main"/g) || []).length, 22); // only the app window may ask (plus four upkeep commands) (open_site, open_site_browser, read_launcher_log, scmdb_listen, scmdb_stop, p4k_check, scan_backups, four fieldnotes commands)
 });
 
 test('the launcher log is read by one fixed-path command, only for the app window, and wired into the data bar', () => {
@@ -113,4 +113,15 @@ test('Field Notes is opt-in, touches only two game files plus its own folder, an
   const set = html.slice(html.indexOf('id="paneSet"'), html.indexOf('<footer>'));
   assert.ok(set.includes('id="fnBox"') && /id="fnOn" type="checkbox"(?! checked)/.test(set), 'in Settings and off by default');
   assert.ok(js.includes("invoke('fieldnotes_apply'") && js.includes("invoke('fieldnotes_rollback'"));
+});
+
+test('links open in the default browser: new-tab links in the website views, and every link in the app window', () => {
+  // target="_blank" and window.open never reach on_navigation, so both website views need a new-window handler.
+  assert.equal((rs.match(/\.on_new_window\(new_window\)/g) || []).length, 2);
+  assert.match(rs, /fn new_window\(url: Url, _features: tauri::webview::NewWindowFeatures\) -> NewWindowResponse<tauri::Wry> \{\s*open_in_browser\(&url\);\s*NewWindowResponse::Deny/);
+  // Only web and e-mail links leave the app; no file:, javascript: or custom schemes.
+  assert.match(rs, /fn opens_outside\(scheme: &str\) -> bool \{\s*matches!\(scheme, "https" \| "http" \| "mailto"\)/);
+  assert.match(rs, /fn open_in_browser\(url: &Url\) \{\s*if !opens_outside\(url\.scheme\(\)\)/);
+  assert.match(rs, /fn open_link\(window: tauri::Webview, url: String\)[\s\S]{0,80}window\.label\(\) != "main"/);
+  assert.match(js, /closest\('a\[href\]'\)/); assert.match(js, /invoke\('open_link', \{ url: a\.href \}\)/);
 });

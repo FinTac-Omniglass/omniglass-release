@@ -114,17 +114,15 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.7.1 <sub>(2026-12-09)</sub>
+## Latest release: 1.7.2 <sub>(2026-12-17)</sub>
 
-The overlay's Watching card now shows the materials your website Goals still need.
+Links now open in your default browser.
 
-### Overlay
-- The **Watching** card lists the materials still to get for the crafts you planned and the Wikelo contracts you picked on omniglass.org. They follow your pins, wishlist and minerals, 12 lines in all.
-- Goal lines are plain lines. They can't be pinned.
-- They are kept on this PC, so they still show when the website can't be reached.
-
-### Watching list in the main window
-- Each line's detail is shown, which also fixes pinned minerals showing no detail there.
+### Links
+- Links on the website inside the app that open a new tab (GitHub Discussions, the wiki's View original, source credits and others) did nothing when clicked. They now open in your default browser.
+- The Privacy and Terms links in the app window now open in your default browser too.
+- Support e-mail links now open your mail program.
+- Only web and e-mail links can leave the app. Links to files on your PC or to other programs are still blocked.
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->

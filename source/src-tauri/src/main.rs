@@ -28,7 +28,7 @@ use tailer::Tailer;
 use tauri::{
     menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-    webview::{PageLoadEvent, WebviewBuilder},
+    webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder},
     AppHandle, Emitter, LogicalPosition, LogicalSize, Manager, PhysicalPosition, PhysicalSize, State, Url, WebviewUrl, WebviewWindowBuilder, WindowEvent,
 };
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut, ShortcutState};
@@ -683,8 +683,15 @@ fn wants_browser(url: &Url) -> bool {
     is_site(url) && url.query_pairs().any(|(k, v)| k == "browser" && v == "1")
 }
 
+/// Only web and e-mail links are handed to Windows. Anything else (file:, javascript:, custom app schemes) is dropped, so a page
+/// cannot start a program on this PC through a link.
+fn opens_outside(scheme: &str) -> bool {
+    matches!(scheme, "https" | "http" | "mailto")
+}
+
+/// Opens the link in the player's default browser (or mail program for mailto:).
 fn open_in_browser(url: &Url) {
-    if url.scheme() != "https" && url.scheme() != "http" {
+    if !opens_outside(url.scheme()) {
         return;
     }
     #[cfg(windows)]
@@ -749,17 +756,8 @@ fn show_site(app: &AppHandle) {
         .initialization_script(
             "if (location.origin === 'https://omniglass.org') { window.__OMNIGLASS__ = { v: 1, app: 'omniglass-desktop', pending: true }; }",
         )
-        .on_navigation(|url| {
-            if wants_browser(url) {
-                open_in_browser(url);
-                false
-            } else if nav_allowed(url) {
-                true
-            } else {
-                open_in_browser(url);
-                false
-            }
-        })
+        .on_navigation(embed_nav)
+        .on_new_window(new_window)
         .on_page_load(|w, payload| {
             if payload.event() == PageLoadEvent::Finished && is_site(payload.url()) {
                 let json = w
@@ -811,6 +809,13 @@ fn embed_nav(url: &Url) -> bool {
     }
 }
 
+/// Links that ask for a new tab or window (target="_blank", window.open) never reach on_navigation, and WebView2 opens nothing
+/// for them inside the app, so they did nothing when clicked. Every one goes to the player's default browser instead.
+fn new_window(url: Url, _features: tauri::webview::NewWindowFeatures) -> NewWindowResponse<tauri::Wry> {
+    open_in_browser(&url);
+    NewWindowResponse::Deny
+}
+
 fn embed_builder(url: Url) -> WebviewBuilder<tauri::Wry> {
     // Same browser arguments as the app window (tauri.conf.json), the overlay and the website window. WebView2 refuses to create a view
     // whose arguments differ from the others sharing its data folder, and that failure can hang the app window (1.4.1 added the arguments
@@ -821,6 +826,7 @@ fn embed_builder(url: Url) -> WebviewBuilder<tauri::Wry> {
             "if (location.origin === 'https://omniglass.org') { window.__OMNIGLASS__ = { v: 1, app: 'omniglass-desktop', pending: true }; window.__OMNIGLASS_OS__ = { v: 1, embed: 'desktop' }; }",
         )
         .on_navigation(embed_nav)
+        .on_new_window(new_window)
         .on_page_load(|w, payload| {
             if payload.event() == PageLoadEvent::Finished && is_site(payload.url()) {
                 let json = w.app_handle().state::<Snapshot>().0.lock().map(|s| s.clone()).unwrap_or_default();
@@ -922,6 +928,17 @@ async fn open_site(app: AppHandle, window: tauri::Webview) -> Result<(), String>
 fn open_site_browser(window: tauri::Webview) -> Result<(), String> {
     if window.label() != "main" { return Err("not allowed".into()); }
     let u: Url = SITE_URL.parse().map_err(|_| "bad address".to_string())?;
+    open_in_browser(&u);
+    Ok(())
+}
+
+/// A link in the app window itself (Privacy, Terms and the like): the app window's page cannot open a browser tab on its own, so it asks
+/// here. Only the app window may ask, and only web and e-mail links are opened.
+#[tauri::command]
+fn open_link(window: tauri::Webview, url: String) -> Result<(), String> {
+    if window.label() != "main" { return Err("not allowed".into()); }
+    let u: Url = url.parse().map_err(|_| "bad address".to_string())?;
+    if !opens_outside(u.scheme()) { return Err("not a web link".into()); }
     open_in_browser(&u);
     Ok(())
 }
@@ -1028,7 +1045,7 @@ fn main() {
             started: AtomicBool::new(false),
             rewind: Arc::new(AtomicBool::new(false)),
         })
-        .invoke_handler(tauri::generate_handler![dev_build, app_version, app_update_check, app_update_install, os_embed_focus, wallet_scan, bridge_set, bridge_clients, os_view, overlay_frame, overlay_place, overlay_through, overlay_nudge, hotkey_status, start_tail, set_log_path, get_log_path, http_post, http_get, read_store, write_store, import_data, set_snapshot, overlay_input, open_site, open_site_browser, read_launcher_log, scmdb_listen, scmdb_stop, p4k_check, scan_backups, fieldnotes_status, fieldnotes_preview, fieldnotes_apply, fieldnotes_rollback, upkeep_status, upkeep_borderless, upkeep_shaders, upkeep_shader_clear, keybinds_list, keybinds_backup, keybinds_restore])
+        .invoke_handler(tauri::generate_handler![dev_build, app_version, app_update_check, app_update_install, os_embed_focus, wallet_scan, bridge_set, bridge_clients, os_view, overlay_frame, overlay_place, overlay_through, overlay_nudge, hotkey_status, start_tail, set_log_path, get_log_path, http_post, http_get, read_store, write_store, import_data, set_snapshot, overlay_input, open_site, open_site_browser, open_link, read_launcher_log, scmdb_listen, scmdb_stop, p4k_check, scan_backups, fieldnotes_status, fieldnotes_preview, fieldnotes_apply, fieldnotes_rollback, upkeep_status, upkeep_borderless, upkeep_shaders, upkeep_shader_clear, keybinds_list, keybinds_backup, keybinds_restore])
         .setup(|app| {
             make_overlay(app)?;
             // the name carries the version: OmniGlass OS [0.2.2]
@@ -1128,5 +1145,15 @@ mod link_code_tests {
         assert!(!link_code_ok("ABCD-23456"));
         assert!(!link_code_ok("AB\"D-2345"));
         assert!(!link_code_ok(""));
+    }
+}
+
+#[cfg(test)]
+mod link_tests {
+    use super::opens_outside;
+    #[test]
+    fn only_web_and_mail_links_leave_the_app() {
+        for ok in ["https", "http", "mailto"] { assert!(opens_outside(ok), "{ok}"); }
+        for no in ["file", "javascript", "ms-settings", "steam", "data", ""] { assert!(!opens_outside(no), "{no}"); }
     }
 }

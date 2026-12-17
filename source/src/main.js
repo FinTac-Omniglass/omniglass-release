@@ -862,6 +862,14 @@ await listen('tail-status', (e) => {
 
 $('openSite').addEventListener('click', () => invoke('open_site').catch(() => {}));
 $('openSiteBrowser').addEventListener('click', () => invoke('open_site_browser').catch(() => {}));
+// Links in this window (Privacy, Terms, anything added later) open in the default browser. The window cannot open a tab itself,
+// so without this a click did nothing.
+document.addEventListener('click', (e) => {
+  const a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+  if (!a || !/^(https?:|mailto:)/i.test(a.getAttribute('href') || '')) return;
+  e.preventDefault();
+  invoke('open_link', { url: a.href }).catch(() => {});
+});
 // First-run guide (Settings › Show the first-run guide opens it again).
 initFirstRun({ openSite: () => invoke('open_site_browser').catch(() => {}), showLink: () => { const b = $('link'); b?.scrollIntoView({ behavior: 'smooth', block: 'start' }); $('linkFirstGo')?.click(); } });
 

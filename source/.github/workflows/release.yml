@@ -47,7 +47,34 @@ jobs:
           workspaces: src-tauri
       - name: Install the code-signing tool
         if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
-        run: cargo install artifact-signing-cli --locked
+        # Pinned: 0.12.0 loads Microsoft.ArtifactSigning.Client 1.0.146, which the next step fetches for it.
+        run: cargo install artifact-signing-cli --version 0.12.0 --locked
+      - name: Fetch the signing client
+        if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
+        # The tool downloads Microsoft's signing client itself but never checks the download, so a dropped or partial download
+        # fails the build with "signing client can't be unzipped". Fetch it here with retries and check it; the tool then finds
+        # it in ~/.artifact-signing-cli/lib and skips its own download.
+        shell: pwsh
+        run: |
+          $v = '1.0.146'
+          $dir = Join-Path $HOME '.artifact-signing-cli'
+          $lib = Join-Path $dir 'lib'
+          $dll = Join-Path $lib 'bin/x64/Azure.CodeSigning.Dlib.dll'
+          $zip = Join-Path $env:RUNNER_TEMP 'signing-client.zip'
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          for ($i = 1; $i -le 5; $i++) {
+            try {
+              Invoke-WebRequest "https://www.nuget.org/api/v2/package/Microsoft.ArtifactSigning.Client/$v" -OutFile $zip -UseBasicParsing
+              Expand-Archive $zip -DestinationPath $lib -Force
+              if (Test-Path $dll) { break }
+              throw 'the package has no signing library'
+            } catch {
+              Write-Host "Attempt $i failed: $_"
+              if ($i -eq 5) { throw "Could not fetch the signing client $v" }
+              Start-Sleep -Seconds (10 * $i)
+            }
+          }
+          Write-Host "Signing client $v ready: $dll"
       - name: Build the installer (code-signed)
         if: env.AZURE_CLIENT_ID != '' && env.SIGN_ACCOUNT != ''
         shell: bash
