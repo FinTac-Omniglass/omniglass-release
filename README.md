@@ -41,7 +41,7 @@ This repository holds the **Windows installers** and the **update manifest** (`l
     <td width="96" align="center"><img src="assets/icons/tacboard.png" width="72" alt=""></td>
     <td>
       <h3>Field Notes: the game's own screens, made smarter</h3>
-      A text layer adds blueprint marks to contracts (new, or already owned), mission details such as rank, <code>ILLEGAL</code>, <code>CHAIN</code> and <code>ONCE ONLY</code> flags and reputation per faction, and handheld weapon stats. Linked to your profile, it stays on and updates itself as your data changes; unlinked, it's yours to switch on, with a preview first. Either way it can be rolled back.
+      A text layer adds tags to contract titles (<code>[BP 2 new] [100 REP]</code>, counted from the blueprints you own), mission details such as rank, enemies, mission type and reputation, class, size and grade on ship components, what a missile tracks, a mark on illegal goods, and weapon and component stats. Linked to your profile, it stays on and updates itself as your data changes; unlinked, it's yours to switch on, with a preview first. Either way it can be rolled back.
     </td>
   </tr>
   <tr>
