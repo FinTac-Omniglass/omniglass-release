@@ -1,7 +1,8 @@
 // Contract payouts: what a completed contract paid. The game log says when a contract ends but not what it paid, so this uses
 // (1) the value you set on omniglass.org (Economy ledger › Contract rewards), else (2) the game-data reward from the mission
 // database (Star Citizen Wiki), marked as an estimate. Same matching as the website (public/logbridge.js). Plain logic, no DOM.
-const plain = (t) => String(t || '').replace(/<EM\d>[\s\S]*?<\/EM\d>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/\s*:\s*$/, '').replace(/\s+/g, ' ').trim();
+import { untagTitle } from '../fieldnotes/untag.js';
+const plain = (t) => untagTitle(t).replace(/<EM\d>[\s\S]*?<\/EM\d>/g, ' ').replace(/<[^>]*>/g, ' ').replace(/\s*:\s*$/, '').replace(/\s+/g, ' ').trim();
 
 /** Contract title without tags and with the target's name replaced, so every "Verified Bounty: <name> | ..." shares one value. */
 export function rewardTitle(title) {
@@ -37,7 +38,7 @@ export function estimate(raw, pats) {
 export function payBook(text) {
   let j = null; try { j = typeof text === 'string' ? JSON.parse(text) : text; } catch { j = null; }
   const set = {};
-  if (j && j.set && typeof j.set === 'object' && !Array.isArray(j.set)) for (const k of Object.keys(j.set).slice(0, 500)) { const v = j.set[k]; if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e9 && k.length <= 200) set[k] = Math.round(v); }
+  if (j && j.set && typeof j.set === 'object' && !Array.isArray(j.set)) for (const k of Object.keys(j.set).slice(0, 500)) { const v = j.set[k]; if (typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1e9 && k.length <= 200) { const c = untagTitle(k).trim(); if (c && (c === k || !(c in set) && !(c in j.set))) set[c] = Math.round(v); } } // values saved under a tagged title move to the plain one
   const missions = Array.isArray(j?.missions) ? j.missions.slice(0, 5000) : [];
   return { set, pats: missionPatterns(missions), count: missions.length, version: typeof j?.version === 'string' ? j.version.slice(0, 60) : '', at: Date.now() };
 }

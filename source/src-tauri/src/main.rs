@@ -455,7 +455,7 @@ fn fn_base(dir: &str, channel: &str) -> Result<PathBuf, String> { p4k::channel_d
 async fn fieldnotes_status(window: tauri::Webview, dir: String, channel: String) -> Result<serde_json::Value, String> {
     if window.label() != "main" { return Err("not allowed".into()); }
     let base = fn_base(&dir, &channel)?;
-    tauri::async_runtime::spawn_blocking(move || -> Result<serde_json::Value, String> { let s = fieldnotes::status(&base); Ok(serde_json::json!({ "running": fieldnotes::game_running(), "applied": s.applied, "hasGlobal": s.has_global, "hasCfg": s.has_cfg, "backups": s.backups, "languageOk": s.language_ok })) }).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || -> Result<serde_json::Value, String> { let s = fieldnotes::status(&base); Ok(serde_json::json!({ "running": fieldnotes::game_running(), "applied": s.applied, "hasGlobal": s.has_global, "hasCfg": s.has_cfg, "backups": s.backups, "languageOk": s.language_ok, "foreign": s.foreign })) }).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]

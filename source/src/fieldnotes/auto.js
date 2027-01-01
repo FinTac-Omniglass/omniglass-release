@@ -16,22 +16,28 @@ export function signature(adds) {
 }
 
 /** The switches that are always on while this PC is linked to a profile: Field Notes itself, automatic updates and every section. */
-export const FORCED_SWITCHES = ['fnOn', 'fnAuto', 'fnMarks', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors'];
+export const FORCED_SWITCHES = ['fnOn', 'fnAuto', 'fnMarks', 'fnBp', 'fnNames', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors'];
 /** Field Notes is forced on exactly when the PC is linked. */
 export const forcedOn = ({ linked } = {}) => !!linked;
 
+/** What was last written: the text's fingerprint and, when the launcher log gives it, the game build it was merged into. */
+export const written = (sig, game) => (game ? `${sig}@${game}` : sig);
+
 /** Should the text file be rewritten now? Only when Field Notes and automatic updates are on, the game is closed, the data is loaded, and
  *  either what would be written differs from what was last written for this channel, or the game's file no longer carries it (a game patch
- *  or Verify Files puts the original text back). */
-export function autoDue({ on, auto, dir, known, running, adds, last, applied, paused } = {}) {
+ *  or Verify Files puts the original text back), or the game was patched since (the file holds the older build's text, which leaves new
+ *  contracts blank). Text that another tool put there is never replaced without the player pressing Apply. */
+export function autoDue({ on, auto, dir, known, running, adds, last, applied, foreign, game, paused } = {}) {
   if (paused) return { go: false, why: 'paused' };
   if (!on || !auto) return { go: false, why: 'off' };
   if (!dir) return { go: false, why: 'no-install' };
   if (!known) return { go: false, why: 'status-unknown' };
   if (running) return { go: false, why: 'game-running' };
+  if (foreign) return { go: false, why: 'other-text' };
   if (!Array.isArray(adds) || !adds.length) return { go: false, why: 'nothing' };
   const sig = signature(adds);
   if (applied === false) return { go: true, why: 'missing', sig };
-  if (sig === last) return { go: false, why: 'same', sig };
+  const [lastSig, lastGame = ''] = String(last ?? '').split('@');
+  if (sig === lastSig) return game && game !== lastGame ? { go: true, why: 'patched', sig } : { go: false, why: 'same', sig };
   return { go: true, why: 'changed', sig };
 }

@@ -42,7 +42,8 @@ import { LABELS, setLabels, parseLabels, labelsNow, labelsKey } from './fieldnot
 import { buildAdditions, enabledSources, parseOn, sectionKey, storeKey } from './fieldnotes/model.js';
 import { parseWeapons } from './fieldnotes/weaponStats.js';
 import { parseComponents } from './fieldnotes/componentStats.js';
-import { autoKey, sigKey, autoDue, signature, FORCED_SWITCHES, forcedOn } from './fieldnotes/auto.js';
+import { parseNames } from './fieldnotes/itemNames.js';
+import { autoKey, sigKey, autoDue, signature, written, FORCED_SWITCHES, forcedOn } from './fieldnotes/auto.js';
 import { setGold } from './fieldnotes/colors.js';
 import { buildBackup, parseBackup, BACKUP_FILES } from './backup/settings.js';
 import { appName, initUpdates } from './update/panel.js';
@@ -265,7 +266,7 @@ const loadInstall = async () => { install = parseLauncher(await invoke('read_lau
 await loadInstall();
 const data = await initDataPanel({
   invoke, loadInstall, defaultChannel: install.last?.channel?.toLowerCase() || '',
-  onSynced: async () => { await rep.reload(); await bp.reload(); await mining.reload(); sendSnapshot(); fnApi?.kick(); },
+  onSynced: async () => { await rep.reload(); await bp.reload(); await mining.reload(); await fnApi?.reload(); sendSnapshot(); fnApi?.kick(); },
   onChannel: (channel) => {
     const now = $('path').value, next = gameLogFor(install, channel) || swapChannelPath(now, channel);
     if (now && next !== now) { $('path').value = next; $('apply').click(); }
@@ -565,14 +566,19 @@ setTimeout(() => { scanOldLogs(false).catch(() => {}); }, 4000);
 let fnApi = null; // set below: forces Field Notes on while linked, and writes it when the data changes (called by the link watcher and data sync)
 {
   const on = () => $('fnOn').checked;
-  const target = () => { const ch = String($('watchInstall').value || install.last?.channel || 'LIVE').toUpperCase(); return { channel: ch, dir: install.installs?.[ch]?.dir }; };
-  const sections = { blueprintMarks: 'fnMarks', missionDetail: 'fnDetail', weaponStats: 'fnStats', componentStats: 'fnComp' };
-  let weapons = { build: '', items: [] }, components = { build: '', items: [] };
-  const loadWeapons = async () => { try { const t = (await invoke('read_store', { name: 'weapons.json' }).catch(() => null)) || ''; weapons = parseWeapons(t); components = parseComponents(t); } catch { weapons = { build: '', items: [] }; components = { build: '', items: [] }; } };
+  const target = () => { const ch = String($('watchInstall').value || install.last?.channel || 'LIVE').toUpperCase(); return { channel: ch, dir: install.installs?.[ch]?.dir, game: install.installs?.[ch]?.changelist || '' }; };
+  const sections = { itemNames: 'fnNames', missionDetail: 'fnDetail', weaponStats: 'fnStats', componentStats: 'fnComp' };
+  let weapons = { build: '', items: [] }, components = { build: '', items: [] }, names = parseNames('');
+  const loadWeapons = async () => { try { const t = (await invoke('read_store', { name: 'weapons.json' }).catch(() => null)) || ''; weapons = parseWeapons(t); components = parseComponents(t); names = parseNames(t); } catch { weapons = { build: '', items: [] }; components = { build: '', items: [] }; names = parseNames(''); } };
   loadWeapons(); $('tabSet').addEventListener('click', () => loadWeapons());
-  const additions = () => buildAdditions({ owned: ownedMap(), items: bp?.items() || [], titleRep: bp?.titleRep?.() || {}, spawns: bp?.spawns?.() || {}, titleNotes: bp?.titleNotes?.() || {}, rankDetail: bp?.rankDetail?.() || {}, ladders: rep.ladders(), weapons, components, options: { reputation: $('fnRep').checked, colors: $('fnColors').checked, samples: $('fnColourSample').checked } }, enabledSources(Object.fromEntries(Object.entries(sections).map(([k, id]) => [k, $(id).checked]))));
+  const additions = () => buildAdditions({ owned: ownedMap(), items: bp?.items() || [], titleRep: bp?.titleRep?.() || {}, spawns: bp?.spawns?.() || {}, titleNotes: bp?.titleNotes?.() || {}, rankDetail: bp?.rankDetail?.() || {}, ladders: rep.ladders(), weapons, components, names, options: { titleRep: $('fnMarks').checked, titleBp: $('fnBp').checked, reputation: $('fnRep').checked, colors: $('fnColors').checked, samples: $('fnColourSample').checked } }, enabledSources(Object.fromEntries(Object.entries(sections).map(([k, id]) => [k, $(id).checked]))));
   try { const v = localStorage.getItem(sectionKey('reputation')); if (v !== null) $('fnRep').checked = v === 'true'; } catch { /* storage blocked */ }
   $('fnRep').addEventListener('change', () => { try { localStorage.setItem(sectionKey('reputation'), String($('fnRep').checked)); } catch { /* storage blocked */ } });
+  // The two title tags have a switch each; REP keeps the place where its setting was always saved.
+  for (const [k, id] of [['blueprintMarks', 'fnMarks'], ['titleBp', 'fnBp']]) {
+    try { const v = localStorage.getItem(sectionKey(k)); if (v !== null) $(id).checked = v === 'true'; } catch { /* storage blocked */ }
+    $(id).addEventListener('change', () => { try { localStorage.setItem(sectionKey(k), String($(id).checked)); } catch { /* storage blocked */ } });
+  }
   try { const v = localStorage.getItem(sectionKey('colors')); if (v !== null) $('fnColors').checked = v === 'true'; } catch { /* storage blocked */ }
   try { const v = localStorage.getItem(sectionKey('gold')); if (v && [...$('fnGold').options].some((o) => o.value === v)) $('fnGold').value = v; } catch { /* storage blocked */ }
   setGold($('fnGold').value);
@@ -605,6 +611,7 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
     try {
       const st = await invoke('fieldnotes_status', { dir, channel });
       $('fnState').textContent = `${channel}: ${st.applied ? 'Field Notes is applied' : 'not applied'} · game ${st.running ? 'is running (close it to apply or roll back)' : 'is closed'} · ${st.backups} backup file${st.backups === 1 ? '' : 's'}`;
+      $('fnOther').classList.toggle('hidden', !st.foreign);
       document.querySelector('#fnBox .cardH').textContent = `In-game text (${LABELS.module}) · ${st.applied ? 'applied' : 'not applied'}, ${on() ? 'on' : 'off'}`;
       return st;
     } catch (e) { $('fnState').textContent = String(e); return null; }
@@ -637,13 +644,14 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
     autoBusy = true;
     try {
       if (!on() || !$('fnAuto').checked || !(bp?.items() || []).length) return;
-      const { dir, channel } = target(); if (!dir) return;
+      const { dir, channel, game } = target(); if (!dir) return;
       const st = await invoke('fieldnotes_status', { dir, channel }).catch(() => null);
       const adds = additions();
-      const d = autoDue({ on: on(), auto: true, dir, known: !!st, running: !!st?.running, adds, last: lsGet(sigKey(channel)), applied: st?.applied, paused });
+      const d = autoDue({ on: on(), auto: true, dir, known: !!st, running: !!st?.running, adds, last: lsGet(sigKey(channel)), applied: st?.applied, foreign: !!st?.foreign, game, paused });
+      if (d.why === 'other-text') { state(); return; }
       if (!d.go) return;
       const r = await invoke('fieldnotes_apply', { dir, channel, adds });
-      lsSet(sigKey(channel), d.sig); sample(r.sample);
+      lsSet(sigKey(channel), written(d.sig, game)); sample(r.sample);
       say(`Updated automatically at ${new Date().toLocaleTimeString()}: ${r.replaced} line${r.replaced === 1 ? '' : 's'} changed${r.added ? `, ${r.added} added` : ''}. Start the game to see it.`);
       state();
     } catch (e) { say(`Automatic update did not finish: ${String(e)}`); } finally { autoBusy = false; }
@@ -657,6 +665,7 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
   $('linkFirstGo').addEventListener('click', () => { $('tabSet').click(); setTabs?.show('sync'); $('bgCopy').focus(); $('link')?.scrollIntoView({ block: 'start' }); });
   fnApi = {
     sync: () => { linkFirst(); if (enforce()) { busy(false); state(); say('Field Notes is on while this PC is linked and keeps itself up to date while the game is closed.'); autoCheck(); } },
+    reload: () => loadWeapons(),
     kick: () => { setTimeout(autoCheck, 1500); },
   };
   fnApi.sync();
@@ -669,11 +678,11 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
     busy(false);
   });
   $('fnApply').addEventListener('click', async () => {
-    const { dir, channel } = target(); const adds = additions();
+    const { dir, channel, game } = target(); const adds = additions();
     if (!dir) return say('The launcher has not told this app where that install is.');
     if (!adds.length) return say('Nothing to apply yet: the blueprint data has no contract text keys. Refresh the data first.');
     busy(true); say('Writing…');
-    try { const r = await invoke('fieldnotes_apply', { dir, channel, adds }); sample(r.sample); lsSet(sigKey(channel), signature(adds)); say(`Applied: ${r.replaced} line${r.replaced === 1 ? '' : 's'} changed${r.added ? `, ${r.added} added` : ''}${r.skipped ? `, ${r.skipped} not in this game build` : ''}. Start the game to see it. Roll back puts everything back.`); } catch (e) { say(String(e)); }
+    try { const r = await invoke('fieldnotes_apply', { dir, channel, adds }); sample(r.sample); lsSet(sigKey(channel), written(signature(adds), game)); say(`Applied: ${r.replaced} line${r.replaced === 1 ? '' : 's'} changed${r.added ? `, ${r.added} added` : ''}${r.skipped ? `, ${r.skipped} not in this game build` : ''}. Start the game to see it. Roll back puts everything back.`); } catch (e) { say(String(e)); }
     busy(false); state();
   });
   $('fnRollback').addEventListener('click', async () => {
@@ -682,7 +691,7 @@ let fnApi = null; // set below: forces Field Notes on while linked, and writes i
     busy(true); say('Rolling back…');
     try {
       await invoke('fieldnotes_rollback', { dir, channel }); sample([]);
-      if (forcedOn({ linked: link.status().linked })) { paused = true; say('Rolled back: your original text file and user.cfg are back exactly as they were. While this PC is linked, Field Notes is written again the next time OmniGlass starts.'); }
+      if (forcedOn({ linked: link.status().linked })) { paused = true; const st = await state(); say('Rolled back: your original text file and user.cfg are back exactly as they were. ' + (st?.foreign ? 'Field Notes leaves that text file alone until you press Apply.' : 'While this PC is linked, Field Notes is written again the next time OmniGlass starts.')); }
       else { lsSet(autoKey, 'false'); $('fnAuto').checked = false; say('Rolled back: your original text file and user.cfg are back exactly as they were. Automatic updates are off.'); }
     } catch (e) { say(String(e)); }
     busy(false); state();
@@ -1005,7 +1014,7 @@ data.start(); // downloads in the background; the window does not wait for the n
   hint();
   // In-game text: the preview on the right follows the tick boxes (a short pause, so a run of clicks reads the game text once).
   let fnT = 0;
-  for (const id of ['fnMarks', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors', 'fnOn']) $(id)?.addEventListener('change', () => {
+  for (const id of ['fnMarks', 'fnBp', 'fnNames', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors', 'fnOn']) $(id)?.addEventListener('change', () => {
     clearTimeout(fnT); fnT = setTimeout(() => { if (!$('fnPreview').disabled && $('paneSet').dataset.tab === 'fn') $('fnPreview').click(); }, 700);
   });
 }

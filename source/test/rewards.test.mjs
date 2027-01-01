@@ -35,3 +35,8 @@ test('rewards: completed contracts in the event list show what they paid', async
   assert.equal(describe({ ...ev, completion: 'Fail' }).detail, 'Active Bounty: Joe Bloggs (ERT)');
   setPayBook(null);
 });
+
+test('rewards: a value saved under a title that still had a tag is kept for the plain title', () => {
+  const book = payBook(JSON.stringify({ set: { 'salvager needed [100 rep]': 5000, 'haul [50 rep]': 1, haul: 2 }, missions: [] }));
+  assert.deepEqual(book.set, { 'salvager needed': 5000, haul: 2 }); assert.equal(payout('Salvager Needed', book).auec, 5000);
+});

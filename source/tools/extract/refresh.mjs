@@ -25,7 +25,7 @@ export function parseChange(text) {
 }
 
 const ROOT = process.env.SC_ROOT || 'C:/Program Files/Roberts Space Industries/StarCitizen';
-const STEPS = ['factions', 'app-blueprints', 'site-blueprints', 'site-locations', 'mining', 'weapons'];
+const STEPS = ['factions', 'app-blueprints', 'site-blueprints', 'site-locations', 'mining', 'weapons', 'lab-parts'];
 
 function main() {
   const channel = (process.argv[2] || 'live').toLowerCase();

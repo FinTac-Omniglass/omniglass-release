@@ -4,7 +4,7 @@ export const DEFAULTS = Object.freeze({ module: 'Field Notes', owned: '[BP owned
 export const LABELS = {
   module: DEFAULTS.module,
   master: 'Apply Field Notes to my game',
-  sections: { blueprintMarks: 'Reputation on titles', missionDetail: 'Mission detail', stats: 'Ship & gear stats', upkeep: 'Upkeep' },
+  sections: { blueprintMarks: 'Title tags', missionDetail: 'Mission detail', stats: 'Ship & gear stats', upkeep: 'Upkeep' },
   // tags appended to names in the game's text
   tags: { owned: DEFAULTS.owned, fresh: DEFAULTS.fresh }
 };

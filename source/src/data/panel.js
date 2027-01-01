@@ -1,6 +1,6 @@
 // Game data: downloads the reputation and blueprint files from the site, one set per game channel (LIVE or PTU), and keeps the
 // saved copy fresh. Text nodes only. The decisions are in sync.js.
-import { CHANNELS, FILES, parseManifest, needed, checkFile, describeState } from './sync.js';
+import { CHANNELS, FILES, OPTIONAL_FILES, emptyFile, parseManifest, needed, checkFile, describeState } from './sync.js';
 import { describeInstall } from './launcher.js';
 
 const $ = (id) => document.getElementById(id);
@@ -11,6 +11,14 @@ export async function initDataPanel({ invoke, onSynced = async () => {}, onChann
   const read = async (name) => { try { return JSON.parse((await invoke('read_store', { name })) || 'null'); } catch { return null; } };
   const write = (name, obj) => invoke('write_store', { name, text: JSON.stringify(obj) });
   const get = async (qs) => { const r = await invoke('http_get', { url: URL_BASE + qs }); if (r.status !== 200) throw new Error(`server answered ${r.status}`); return r.body; };
+
+  // An optional file that is not published, or is for another build, becomes an empty one. Any other failure keeps the saved copy.
+  async function optional(f, build) {
+    const r = await invoke('http_get', { url: `${URL_BASE}?name=${encodeURIComponent(f.replace('.json', ''))}&channel=${channel}` });
+    if (r.status === 404) return emptyFile(build);
+    if (r.status !== 200) throw new Error(`server answered ${r.status}`);
+    try { checkFile(r.body, build); return r.body; } catch { return emptyFile(build); }
+  }
 
   async function present() { const out = []; for (const f of FILES) if (await invoke('read_store', { name: f }).catch(() => null)) out.push(f); return out; }
   const show = (text, warn = false) => { $('dataState').textContent = text; $('dataState').className = 'hint' + (warn ? ' warn' : ''); };
@@ -38,6 +46,7 @@ export async function initDataPanel({ invoke, onSynced = async () => {}, onChann
           const got = {};
           for (const f of FILES) { const text = await get(`?name=${encodeURIComponent(f.replace('.json', ''))}&channel=${channel}`); checkFile(text, info.build); got[f] = text; }
           for (const f of FILES) await invoke('write_store', { name: f, text: got[f] });
+          for (const f of OPTIONAL_FILES) { try { await invoke('write_store', { name: f, text: await optional(f, info.build) }); } catch { /* offline half-way: the saved copy stays */ } }
           await write('data-meta.json', { channel, build: info.build, at: Date.now() });
           await onSynced();
           show(describeState({ channel, meta: { channel, build: info.build }, info }));

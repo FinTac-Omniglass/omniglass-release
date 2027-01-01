@@ -114,19 +114,33 @@ This repository holds the **Windows installers** and the **update manifest** (`l
 <br>
 
 <!-- latest-release:start -->
-## Latest release: 1.7.2 <sub>(2026-12-17)</sub>
+## Latest release: 1.8.0 <sub>(2027-01-01)</sub>
 
-The first code-signed release, and links now open in your default browser.
+Field Notes, the part that adds detail to the game's own text, does a lot more. Close the game, apply it, and start the game again to see it.
 
-### Code signing
-- The installer and the app are code-signed. To check, right-click the installer, open **Properties › Digital Signatures**, and the signature should show as OK.
-- Windows SmartScreen may still warn for a while, until the new signature builds a reputation. If it does, check the signature or the SHA-256 checksum, then choose **More info › Run anyway**.
+### Contract titles
+- Titles now show blueprints as well as reputation: `[BP 2 new] [100 REP]`. The number counts the blueprints you don't own yet, and `[BP owned]` means you have them all.
+- A star, `[BP 2 new]*`, means other contracts share that title and not all of them reward a blueprint.
+- Contracts whose text Field Notes used to skip, such as many Adagio salvage contracts, now get their tags and details.
 
-### Links
-- Links on the website inside the app that open a new tab (GitHub Discussions, the wiki's View original, source credits and others) did nothing when clicked. They now open in your default browser.
-- The Privacy and Terms links in the app window now open in your default browser too.
-- Support e-mail links now open your mail program.
-- Only web and e-mail links can leave the app. Links to files on your PC or to other programs are still blocked.
+### Item names
+- Ship components start with their class, size and grade: `[Mil S1 D] Tundra`. The classes are Mil, Civ, Ind, Stl (stealth) and Cmp (competition).
+- Missiles start with what they track: `[EM]`, `[IR]` or `[CS]` (cross section).
+- Goods that are illegal somewhere start with `[!]`, and their description says where.
+
+### Weapon and component stats
+- Weapon, shield, cooler, power plant and quantum drive stats now reach everyone. Before this version the app never downloaded them, so those two switches added nothing.
+- Damage includes explosions, so distortion guns and grenade launchers show their real damage. Ship guns use the same rules as the Avionics Lab.
+
+### Works better with game patches and other tools
+- After a game patch, Field Notes rewrites its text for the new version by itself while the game is closed. Before, it could keep the older version's text.
+- If your game text comes from another tool, such as StarStrings, OmniGlass says so and leaves it alone until you press **Apply to Star Citizen**. The game loads one text file, so applying replaces the other tool's. **Restore original** puts it back.
+
+### Fixed
+- Contract payouts are recognised again when the title carried a reputation tag such as `[100 REP]`. Rewards you set by hand are kept.
+- Blueprints are counted correctly when their names carry a tag, including tags from other text packs.
+
+Both new switches, **Blueprints on titles** and **Item names**, are in **Settings › In-game text**. Like the others, they stay on while this PC is linked. The tags and stats come from the 5.0.0 LIVE game files.
 
 [All releases and downloads](../../releases)
 <!-- latest-release:end -->

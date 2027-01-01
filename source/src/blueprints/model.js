@@ -1,5 +1,6 @@
 // Blueprint finder maths: read app-blueprints.json, search it, work out which blueprints you own (from the log's
 // "Received Blueprint" events) and which contracts you can take at the reputation ranks you set. Pure functions.
+import { untagName } from '../fieldnotes/untag.js';
 import { status } from '../reputation/model.js';
 
 export const TAGS = ['illegal', 'chain', 'once'];
@@ -52,7 +53,7 @@ export function parseBlueprints(text) {
 }
 
 /** Names the log says you received, as a set of normalised names. */
-export const ownedNames = (events) => new Set(events.filter((e) => e && e.type === 'blueprint' && e.name).map((e) => norm(e.name)));
+export const ownedNames = (events) => new Set(events.filter((e) => e && e.type === 'blueprint' && e.name).map((e) => norm(untagName(e.name))));
 
 /**
  * 'open' (no rank needed, or every needed rank is met), 'locked' (a needed rank is not met),

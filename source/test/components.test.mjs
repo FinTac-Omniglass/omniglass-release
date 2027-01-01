@@ -45,5 +45,5 @@ test('component stats are their own switch, built into the additions, and travel
   assert.equal(adds.length, 1); assert.equal(adds[0][0], 'item_Desc_P');
   assert.match(html, /id="fnComp" type="checkbox" checked> Ship component stats/);
   assert.match(js, /componentStats: 'fnComp'/); assert.match(js, /parseComponents\(/); assert.match(js, /components,/);
-  assert.match(run, /items, components \}\)/);
+  assert.match(run, /items, components, names, illegal \}\)/);
 });

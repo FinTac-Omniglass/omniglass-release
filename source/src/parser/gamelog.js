@@ -3,6 +3,8 @@
 // (see the 4.10.2 game log findings). Patterns can change every patch:
 // anything unrecognised is ignored, never guessed.
 
+import { untagName, untagTitle } from '../fieldnotes/untag.js';
+
 const LINE = /^<(\d{4}-\d{2}-\d{2}T[\d:.]+Z)> (?:\[(\w+)\] )?(?:<([^>]+)> ?)?(.*)$/;
 
 export function parseLine(raw) {
@@ -16,13 +18,11 @@ const stripTags = (s) => s.replace(/<[^>]+>/g, '');
 // "Contract Accepted:  Bounty Assignment: X <EM4>[BP]</EM4> <EM4>[4,000-8,000 Rep]</EM4>: "
 export function parseContractTitle(note) {
   const flags = {
-    blueprint: /<EM4>\[BP\]<\/EM4>/.test(note),
-    rep: (/<EM4>\[([\d,]+\s*[–-]\s*[\d,]+) Rep\]<\/EM4>/.exec(note) || [])[1] || null,
+    blueprint: /\[BP\b[^\][]*\]/.test(note),
+    rep: (/\[([\d,]+(?:\s*[–\/-]\s*[\d,]+)*) Rep\]/i.exec(note) || [])[1] || null,
   };
-  const title = stripTags(note)
+  const title = stripTags(untagTitle(note))
     .replace(/^Contract Accepted:\s*/, '')
-    .replace(/\[BP\]/g, '')
-    .replace(/\[[\d,]+\s*[–-]\s*[\d,]+ Rep\]/g, '')
     .replace(/[:\s]+$/, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -88,7 +88,7 @@ export function createParser() {
         if (!n) return [];
         const note = n[1];
         if ((m = /^Received Blueprint:\s*(.*?):?\s*$/.exec(note))) {
-          const name = m[1].trim();
+          const name = untagName(m[1]).trim();
           const t = Date.parse(ts);
           const last = st.seenBp.get(name);
           if (last !== undefined && t - last < DEDUPE_MS) return [];

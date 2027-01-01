@@ -43,7 +43,7 @@ test('automatic update runs only when everything allows it and the text changed'
 
 test('linked means Field Notes is forced on with every switch; unlinked, the first thing shown is the request to link', () => {
   assert.equal(forcedOn({ linked: true }), true); assert.equal(forcedOn({ linked: false }), false); assert.equal(forcedOn(), false);
-  assert.deepEqual(FORCED_SWITCHES, ['fnOn', 'fnAuto', 'fnMarks', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors']);
+  assert.deepEqual(FORCED_SWITCHES, ['fnOn', 'fnAuto', 'fnMarks', 'fnBp', 'fnNames', 'fnDetail', 'fnStats', 'fnComp', 'fnRep', 'fnColors']);
   for (const id of FORCED_SWITCHES) assert.ok(html.includes(`id="${id}"`), id);
   assert.ok(!html.includes('id="fnColourSample" type="checkbox" checked'), 'the colour sample line is a test aid and stays off');
   assert.ok(html.indexOf('id="linkFirst"') < html.indexOf('id="siteBar"'), 'the link request is the first bar under the header');

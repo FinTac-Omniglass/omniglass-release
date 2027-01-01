@@ -58,8 +58,9 @@ export function readContractList(lines) {
     const texts = merged.map((m) => m.parts.map((p) => p.t).join(' '));
     const by = texts.length >= 2 ? texts.pop() : '';
     let head = texts.join(' ');
+    head = head.replace(/\s*[[{(|]\s*BP\b[^\]})|]*[\]})|]?\s*\*?/gi, ' '); // Field Notes' blueprint tag, brackets often misread
     const rep = /[[{(|]\s*(\d{1,6})\s*-\s*(\d{1,6})\s*REP/i.exec(head);
-    head = head.replace(/\s*[[{(|]\s*\d{1,6}\s*-\s*\d{0,6}\s*(REP)?\s*[\]})|!1]?\s*$/i, '').replace(/\s*[[{(|][^\]})]*$/, '').replace(/[|]+/g, ' ').replace(/\s+/g, ' ').trim();
+    head = head.replace(/\s*[[{(|]\s*\d{1,6}\s*-\s*\d{0,6}\s*(REP)?\s*[\]})|!1]?\s*$/i, '').replace(/\s*[[{(|]\s*\d{1,6}(\s*\/\s*\d{1,6})*\s*REP\s*[\]})|!1]?\s*$/i, '').replace(/\s*[[{(|][^\]})]*$/, '').replace(/[|]+/g, ' ').replace(/\s+/g, ' ').trim();
     if (head.length < 6 || !/[A-Z]{3}/.test(head)) return;
     const money = shortMoney(a.t);
     const t = rowLines.filter((l) => isRight(l) && l !== a).map((l) => timeLeft(l.t)).find(Boolean) || '';

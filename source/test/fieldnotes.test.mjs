@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAdditions, parseOn, SOURCES } from '../src/fieldnotes/model.js';
 import { LABELS } from '../src/fieldnotes/labels.js';
-test('with no blueprint data nothing would change', () => { assert.equal(SOURCES.length, 4); assert.deepEqual(buildAdditions({}), []); assert.deepEqual(buildAdditions({ owned: new Map(), items: [] }), []); });
+test('with no blueprint data nothing would change', () => { assert.equal(SOURCES.length, 5); assert.deepEqual(buildAdditions({}), []); assert.deepEqual(buildAdditions({ owned: new Map(), items: [] }), []); });
 test('sources merge, later ones win, and malformed pairs are dropped', () => {
   const a = () => [['k1', 'one'], ['bad key', 'x'], ['k2', 'line\nbreak']];
   const b = () => [['k1', 'ONE'], ['k3', 'three']];
@@ -25,10 +25,10 @@ test('blueprint data keeps only well-formed contract text keys', () => {
   const it = parseBlueprints(data).items;
   assert.deepEqual(it[1].m[1].tk, ['Con_T2_Title']); assert.deepEqual(it[2].m[0].tk, []);
 });
-test('the blueprint contracts of each title are known, and the title itself carries only reputation', () => {
+test('the blueprint contracts of each title are known, and a title never says which blueprints they are', () => {
   const items = parseBlueprints(data).items;
   assert.deepEqual([...contractBlueprints(items).get('Con_T1_Title')].sort(), [norm('Alpha Rifle'), norm('Beta Helmet')].sort());
-  for (const [, v] of blueprintMarks({ owned: new Map(), items, titleRep: { Con_T1_Title: '200' } })) assert.ok(!v.includes(LABELS.tags.fresh) && !v.includes(LABELS.tags.owned) && !/ of /.test(v));
+  for (const [, v] of blueprintMarks({ owned: new Map(), items, titleRep: { Con_T1_Title: '200' } })) assert.ok(!/Alpha|Beta/.test(v));
 });
 import { missionDetail } from '../src/fieldnotes/missionDetail.js';
 import { enabledSources } from '../src/fieldnotes/model.js';
@@ -58,7 +58,7 @@ test('mission detail: a long list is cut and says how many more', () => {
   assert.equal(v.split('\\n').filter((x) => x.startsWith('- ')).length, 40); assert.ok(v.endsWith('...and 5 more'));
 });
 test('sections can be switched off one by one', () => {
-  assert.equal(enabledSources().length, 4); assert.equal(enabledSources({ missionDetail: false }).length, 3); assert.equal(enabledSources({ blueprintMarks: false, missionDetail: false, weaponStats: false, componentStats: false }).length, 0);
+  assert.equal(enabledSources().length, 5); assert.equal(enabledSources({ missionDetail: false }).length, 4); assert.equal(enabledSources({ blueprintMarks: false, missionDetail: false, weaponStats: false, componentStats: false, itemNames: false }).length, 0);
   const items = parseBlueprints(dd).items;
   assert.deepEqual(buildAdditions({ owned: new Map(), items }, enabledSources({ blueprintMarks: false })).map((x) => x[0]), ['Con_T1_Desc', 'Con_T2_Desc']);
 });

@@ -1,9 +1,10 @@
 // Blueprints you own, kept between sessions. The log only lists what you received in the current session, so the app saves what it
 // has seen and merges imports into the same list (add-only: an import never removes anything). Pure functions, no I/O.
 import { norm } from './model.js';
+import { untagName } from '../fieldnotes/untag.js';
 
 export const MAX_NAMES = 5000;
-const clean = (s) => (typeof s === 'string' ? s.replace(/\s+/g, ' ').trim().slice(0, 100) : '');
+const clean = (s) => (typeof s === 'string' ? untagName(s).replace(/\s+/g, ' ').trim().slice(0, 100) : '');
 
 /** Saved list: Map of normalised key -> display name. */
 export function parseOwned(text) {

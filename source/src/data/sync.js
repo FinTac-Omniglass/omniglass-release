@@ -1,6 +1,10 @@
 // Pure helpers for downloading the game data from the site. No network or file access here, so they are easy to test.
 export const CHANNELS = ['live', 'ptu'];
 export const FILES = ['factions.json', 'app-blueprints.json', 'mining.json'];
+// Weapon and component stats and item name tags for Field Notes. A channel may not have it: the app then keeps an empty one, so numbers
+// from another channel or build never stay behind.
+export const OPTIONAL_FILES = ['weapons.json'];
+export const emptyFile = (build) => JSON.stringify({ v: 1, build, items: [], components: [], names: {}, illegal: {} });
 
 /** Read the site's manifest. Understands the newer per-channel layout and the older single-build one. Throws a plain message. */
 export function parseManifest(text) {

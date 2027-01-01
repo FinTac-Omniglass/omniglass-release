@@ -7,7 +7,7 @@ import { LABELS } from './labels.js';
 import { TAG_LABEL, TAGS, norm } from '../blueprints/model.js';
 import { tint, sampleLine } from './colors.js';
 import { label } from './block.js';
-import { mixedKeys } from './blueprintMarks.js';
+import { mixedKeys, contractBlueprints } from './blueprintMarks.js';
 
 const clip = (s, n) => String(s || '').replace(/[\r\n\0]/g, ' ').slice(0, n);
 export const MAX_LIST = 40;
@@ -52,6 +52,8 @@ export function missionDetail(ctx) {
   const byRank = ctx?.options?.reputation && ctx?.rankDetail && typeof ctx.rankDetail === 'object' ? ctx.rankDetail : {};
   const details = contractDetails(ctx?.items), mixed = mixedKeys(ctx?.items, 'dx');
   const keys = new Set([...[...details.keys()].filter((k) => !mixed.has(k)), ...Object.keys(spawns), ...Object.keys(byRank)]);
+  // A few contracts use their title as their description too; the block must not land in the title.
+  for (const k of [...contractBlueprints(ctx?.items).keys(), ...Object.keys(ctx?.titleRep || {})]) keys.delete(k);
   const out = [];
   for (const key of keys) {
     const e = mixed.has(key) ? null : details.get(key) || null;

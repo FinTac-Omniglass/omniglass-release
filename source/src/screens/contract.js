@@ -2,6 +2,8 @@
 // 16:9 box, from the app's reader). Output: { title, reward, by, state, objectives, cargo } or null when the screen is not a
 // contract with its details open. Only the contract's own text is used; nothing else from the screen is kept.
 
+import { untagName } from '../fieldnotes/untag.js';
+
 // Any run of symbols before the first capital (◇, ◆, ~, •, ©...: OCR reads the diamond bullets differently each time), or a lone o/0/O.
 const BULLET = /^(?:[^A-Za-z0-9]+|[o0O]\s+)(?=[A-Z])/;
 const START = /^(Deliver|Collect|Pick up|Pickup|Drop off|Dropoff|Go to|Travel to|Kill|Eliminate|Destroy|Defeat|Retrieve|Recover|Defend|Escort|Repair|Investigate|Locate|Find|Search|Salvage|Mine|Clear|Protect|Board|Return|Hack|Steal|Disable|Scan|Survive|Wait|Talk|Meet|Optional)\b/i;
@@ -16,7 +18,7 @@ export function money(s) {
 }
 export function cleanTitle(s) {
   // The rank-range tag ("[50-2000 REP]") is dropped, also when OCR reads its bracket as { or ( or splits it over two lines.
-  return String(s || '').replace(/\s*\[[^\]]*(\]|$)/g, '').replace(/\s*[{(|]\s*\d[\d\s,.-]*(REP\b.*)?$/i, '').replace(/[|]+/g, ' ')
+  return String(s || '').replace(/\s*\[[^\]]*(\]\*?|$)/g, '').replace(/\s*[{(|]\s*\d[\d\s,.-]*(REP\b.*)?$/i, '').replace(/[|]+/g, ' ')
     .replace(/\s+/g, ' ').trim().slice(0, 160);
 }
 function line(lines, re) { return lines.find((l) => re.test(l.t.trim())); }
@@ -60,12 +62,12 @@ export function cargoFrom(objectives) {
   const drops = [];
   for (const o of objectives) {
     const d = /^Deliver\s+(\d+)\s*\/\s*(\d+)\s*SCU\s+of\s+(.+?)\s+to\s+(.+?)\.?$/i.exec(o);
-    if (d) drops.push({ item: d[3].trim(), done: Number(d[1]), scu: Number(d[2]), to: d[4].trim() });
+    if (d) drops.push({ item: untagName(d[3]).trim(), done: Number(d[1]), scu: Number(d[2]), to: d[4].trim() });
   }
   const picks = [];
   for (const o of objectives) {
     const c = /^(?:Collect|Pick up|Pickup)\s+(.+?)\s+from\s+(.+?)\.?$/i.exec(o);
-    if (c) picks.push({ item: c[1].trim(), from: c[2].trim(), used: false });
+    if (c) picks.push({ item: untagName(c[1]).trim(), from: c[2].trim(), used: false });
   }
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
   const out = [];

@@ -5,7 +5,8 @@
 //   node tools/extract/run.mjs app-blueprints ->  out/app-blueprints.json (what the desktop app searches)
 //   node tools/extract/run.mjs factions       ->  out/factions.json (factions, reputation ladders)
 //   node tools/extract/run.mjs mining          ->  out/mining.json (ores, rock compositions, spawn tables per body)
-//   node tools/extract/run.mjs weapons         ->  out/weapons.json (handheld weapon stats: damage per shot, fire rate, magazine; and ship shields, coolers, power plants, quantum drives)
+//   node tools/extract/run.mjs weapons         ->  out/weapons.json (handheld weapon stats: damage per shot, fire rate, magazine; and ship shields, coolers, power plants, quantum drives; item name tags; illegal goods)
+//   node tools/extract/run.mjs lab-parts       ->  out/lab-parts.json (ship shields, guns, power plants, coolers, quantum drives by record id, for the website's Avionics Lab)
 //   node tools/extract/run.mjs blueprints      ->  out/blueprints.json (recipes, quality ranges, reward pools)
 // Inputs: Game2.dcb and global.ini in the output folder (see tools/extract/refresh.mjs, which fetches them).
 // The output folder is out/ unless OUT is set (refresh.mjs uses out/live and out/ptu).
@@ -19,10 +20,12 @@ import { collect as collectSalvage } from './salvagegear.js';
 import { collect as collectFactions, buildLadders } from './factions.js';
 import { collect as collectWeapons, gunRates } from './weapons.js';
 import { collect as collectComponents } from './components.js';
+import { collectNames } from './names.js';
+import { collect as collectLabParts, collectArmor } from './labparts.js';
 import { collect as collectBlueprints, buildBlueprints, siteBlueprints, appBlueprints } from './blueprints.js';
 
 const what = process.argv[2];
-if (!['locations', 'site-locations', 'blueprints', 'site-blueprints', 'mining', 'factions', 'app-blueprints', 'weapons'].includes(what)) { console.log('usage: locations | site-locations | blueprints | site-blueprints | mining | factions | app-blueprints | weapons'); process.exit(2); }
+if (!['locations', 'site-locations', 'blueprints', 'site-blueprints', 'mining', 'factions', 'app-blueprints', 'weapons', 'lab-parts'].includes(what)) { console.log('usage: locations | site-locations | blueprints | site-blueprints | mining | factions | app-blueprints | weapons | lab-parts'); process.exit(2); }
 const OUT = process.env.OUT || 'out';
 mkdirSync(OUT, { recursive: true });
 const dc = new DataCore(readFileSync(process.env.DCB || `${OUT}/Game2.dcb`));
@@ -38,11 +41,21 @@ if (what === 'factions') {
 if (what === 'weapons') {
   const items = collectWeapons(dc).sort((a, b) => a.key.localeCompare(b.key));
   const components = collectComponents(dc);
-  writeFileSync(`${OUT}/weapons.json`, JSON.stringify({ v: 1, build: process.env.SC_BUILD || '', items, components }) + '\n');
+  const { names, illegal } = collectNames(dc, ini);
+  writeFileSync(`${OUT}/weapons.json`, JSON.stringify({ v: 1, build: process.env.SC_BUILD || '', items, components, names, illegal }) + '\n');
+  console.log(`${Object.keys(names).length} item names with a tag, ${Object.keys(illegal).length} goods that are illegal somewhere`);
   console.log(`${items.length} handheld weapons with stats, ${components.length} ship components (shields, coolers, power plants, quantum drives)`);
   const gr = gunRates(items, ini, process.env.SC_BUILD || '');
   writeFileSync(`${OUT}/gun-rates.json`, JSON.stringify(gr) + '\n');
   console.log(`${gr.guns.length} ship guns with game-derived fire rates -> ${OUT}/gun-rates.json`);
+  process.exit(0);
+}
+if (what === 'lab-parts') {
+  const parts = collectLabParts(dc);
+  const armor = collectArmor(dc);
+  writeFileSync(`${OUT}/lab-parts.json`, JSON.stringify({ v: 2, build: process.env.SC_BUILD || '', parts, armor }) + '\n');
+  const n = {}; for (const p of parts) n[p.t] = (n[p.t] || 0) + 1;
+  console.log(`${parts.length} ship parts for the Avionics Lab (${Object.entries(n).map(([k, v]) => `${v} ${k}`).join(', ')}), stock armor for ${armor.length} ships -> ${OUT}/lab-parts.json`);
   process.exit(0);
 }
 if (what === 'mining') {

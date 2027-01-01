@@ -42,16 +42,49 @@ export function sequenceRate(entries) {
 export function shapeWeapon(w) {
   if (!w?.nameKey || !w?.descKey) return null;
   const modes = (w.modes || []).filter((m) => num(m.fireRate) > 0);
-  const dmg = damageOf(w.ammo?.damage);
-  if (!modes.length || dmg.total <= 0 || dmg.total > 1000) return null; // a hit above 1000 is a test or placeholder record, not a real weapon
+  const dmg = damageOf(w.ammo?.damage), blast = damageOf(w.ammo?.explosion);
+  if (!modes.length || dmg.total > 1000) return null; // a hit above 1000 is a test or placeholder record, not a real weapon
+  // A shot is its direct hit plus its explosion, the same rule as the Avionics Lab (labparts.js).
+  if (blast.total > 0) { for (const [k, v] of Object.entries(blast.parts)) dmg.parts[k] = round((dmg.parts[k] || 0) + v, 2); dmg.total = round(dmg.total + blast.total, 2); }
+  if (dmg.total <= 0) return null;
   const best = modes.reduce((a, m) => (num(m.fireRate) * Math.max(1, num(m.pellets)) > num(a.fireRate) * Math.max(1, num(a.pellets)) ? m : a), modes[0]);
   const pellets = Math.max(1, num(best.pellets));
   const perShot = round(dmg.total * pellets, 2);
   return {
     key: w.nameKey, desc: w.descKey, type: w.type, sub: w.sub || '', size: num(w.size), grade: num(w.grade),
     perShot, parts: dmg.parts, pellets, rpm: round(num(best.fireRate), 0), dps: round((perShot * num(best.fireRate)) / 60, 1),
+    ...(blast.total > 0 ? { blast: blast.total } : {}), ...(num(best.first) > 0 && Math.abs(num(best.first) - num(best.fireRate)) > 0.05 ? { rpmFirst: round(num(best.first), 0) } : {}),
     mode: String(best.name || ''), modes: modes.length, ...(best.barrels > 1 ? { barrels: best.barrels } : {}), ...(best.uneven ? { uneven: true, rpmAlt: round(num(best.altRate), 0), dpsAlt: round((perShot * num(best.altRate)) / 60, 1) } : {}), mag: Math.max(0, Math.round(num(w.mag))), speed: round(num(w.ammo?.speed), 0),
   };
+}
+
+/**
+ * How a weapon fires, read from its records: fire modes (rate, pellets), magazine size and its ammo (speed, lifetime, damage).
+ * Shared by the handheld weapon list and the ship part stats (labparts.js).
+ */
+export function fireData(dc, byId, dd, wp, own, comp) {
+  const modes = (wp.fireActions || []).map((a) => {
+    const f = a ? dc.deref(a) : null;
+    if (f && a.$ptr?.[0] === 'SWeaponActionSequenceParams') {
+      const entries = (f.sequenceEntries || []).map((e) => { const w = e.weaponAction ? dc.deref(e.weaponAction) : null; const l = w?.launchParams ? dc.deref(w.launchParams) : null; return { delay: e.delay, unit: e.unit, rep: e.repetitions, kind: e.weaponAction?.$ptr?.[0]?.replace('SWeaponActionFire', '').replace('Params', ''), pellets: l?.pelletCount ?? 1, fireRate: w?.fireRate, heat: w?.heatPerShot }; });
+      const s = sequenceRate(entries);
+      return s ? { name: 'Sequence', fireRate: s.fireRate, pellets: s.pellets, barrels: s.barrels, uneven: s.uneven, altRate: s.altRate, first: entries.find((e) => num(e.fireRate) > 0)?.fireRate, heat: entries.find((e) => typeof e.heat === 'number')?.heat } : null;
+    }
+    if (!f || f.fireRate === undefined) return null; const l = f.launchParams ? dc.deref(f.launchParams) : null; return { name: f.name, fireRate: f.fireRate, pellets: l?.pelletCount ?? 1, heat: f.heatPerShot }; }).filter(Boolean);
+  let mag = 0, ammo = null;
+  // Handheld weapons keep their ammo in a separate magazine record; ship guns carry the ammo parameters on the gun itself.
+  const ac = byId.get(wp.ammoContainerRecord?.$ref);
+  const ownC = !ac ? own('SAmmoContainerComponentParams') : null;
+  if (ac || ownC?.ammoParamsRecord) {
+    const acp = ac ? comp(dc.recordData(ac, 8), 'SAmmoContainerComponentParams') : ownC;
+    mag = acp?.maxAmmoCount || 0;
+    const ar = byId.get(acp?.ammoParamsRecord?.$ref);
+    if (ar) { const ad = dc.recordData(ar, 8); const pp = ad.projectileParams ? dc.deref(ad.projectileParams) : null; const det = pp?.detonationParams ? dc.deref(pp.detonationParams) : null; const ex = det?.explosionParams?.damage ? dc.deref(det.explosionParams.damage) : null;
+      ammo = { speed: ad.speed, lifetime: ad.lifetime, damage: pp?.damage ? dc.deref(pp.damage) : null, ...(ex ? { explosion: ex } : {}) }; }
+  }
+  const hp = wp.connectionParams?.simplifiedHeatParams ? dc.deref(wp.connectionParams.simplifiedHeatParams) : null;
+  const heat = hp ? { max: hp.overheatTemperature, cool: hp.coolingPerSecond, delay: hp.timeTillCoolingStarts, fix: hp.overheatFixTime } : null;
+  return { modes, mag, ammo, heat };
 }
 
 export function collect(dc) {
@@ -64,24 +97,7 @@ export function collect(dc) {
     const att = comp(dd, 'SAttachableComponentParams'); const def = att?.AttachDef;
     if (!def || !((def.Type === 'WeaponPersonal' && ['Small', 'Medium', 'Large'].includes(def.SubType)) || (def.Type === 'WeaponGun' && def.SubType === 'Gun'))) continue;
     const wp = comp(dd, 'SCItemWeaponComponentParams'); if (!wp) continue;
-    const modes = (wp.fireActions || []).map((a) => {
-      const f = a ? dc.deref(a) : null;
-      if (f && a.$ptr?.[0] === 'SWeaponActionSequenceParams') {
-        const entries = (f.sequenceEntries || []).map((e) => { const w = e.weaponAction ? dc.deref(e.weaponAction) : null; const l = w?.launchParams ? dc.deref(w.launchParams) : null; return { delay: e.delay, unit: e.unit, rep: e.repetitions, kind: e.weaponAction?.$ptr?.[0]?.replace('SWeaponActionFire', '').replace('Params', ''), pellets: l?.pelletCount ?? 1, fireRate: w?.fireRate }; });
-        const s = sequenceRate(entries);
-        return s ? { name: 'Sequence', fireRate: s.fireRate, pellets: s.pellets, barrels: s.barrels, uneven: s.uneven, altRate: s.altRate } : null;
-      }
-      if (!f || f.fireRate === undefined) return null; const l = f.launchParams ? dc.deref(f.launchParams) : null; return { name: f.name, fireRate: f.fireRate, pellets: l?.pelletCount ?? 1 }; }).filter(Boolean);
-    let mag = 0, ammo = null;
-    // Handheld weapons keep their ammo in a separate magazine record; ship guns carry the ammo parameters on the gun itself.
-    const ac = byId.get(wp.ammoContainerRecord?.$ref);
-    const own = !ac ? comp(dd, 'SAmmoContainerComponentParams') : null;
-    if (ac || own?.ammoParamsRecord) {
-      const acp = ac ? comp(dc.recordData(ac, 8), 'SAmmoContainerComponentParams') : own;
-      mag = acp?.maxAmmoCount || 0;
-      const ar = byId.get(acp?.ammoParamsRecord?.$ref);
-      if (ar) { const ad = dc.recordData(ar, 8); const pp = ad.projectileParams ? dc.deref(ad.projectileParams) : null; ammo = { speed: ad.speed, damage: pp?.damage ? dc.deref(pp.damage) : null }; }
-    }
+    const { modes, mag, ammo } = fireData(dc, byId, dd, wp, (t) => comp(dd, t), comp);
     const row = shapeWeapon({ nameKey: textKey(def.Localization?.Name), descKey: textKey(def.Localization?.Description), type: def.Type, sub: def.SubType, size: def.Size, grade: def.Grade, modes, mag, ammo });
     if (row) out.push({ ...row, rec: r.name.slice(r.name.indexOf('.') + 1) });
   }

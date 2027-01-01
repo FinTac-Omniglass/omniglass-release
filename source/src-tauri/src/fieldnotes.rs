@@ -3,6 +3,7 @@
 //   * Star Citizen loads ONE localization file, so the module writes the stock English text (read from the player's own Data.p4k by
 //     p4k.rs) with the additions merged in to <channel>\data\Localization\english\global.ini, and makes sure user.cfg has g_language = english.
 //   * Before the first change the original global.ini and user.cfg are saved (or noted as absent); "Roll back" puts them back exactly.
+//     If another tool replaces our text file later, its file becomes the original to put back the next time the player applies.
 //     Each later apply also keeps a rotating backup (the last 5 of each).
 //   * It refuses to write while the game is running, only ever touches those two files plus its own folder
 //     <channel>\OmniGlass-FieldNotes, and writes through a temporary file so a crash never leaves a half-written text file.
@@ -18,7 +19,7 @@ pub struct Change { pub key: String, pub before: String, pub after: String }
 #[derive(Debug, serde::Serialize)]
 pub struct Merged { pub replaced: usize, pub added: usize, pub skipped: usize, pub sample: Vec<Change> }
 #[derive(Debug, serde::Serialize)]
-pub struct Status { pub applied: bool, pub has_global: bool, pub has_cfg: bool, pub backups: usize, pub language_ok: bool }
+pub struct Status { pub applied: bool, pub has_global: bool, pub has_cfg: bool, pub backups: usize, pub language_ok: bool, pub foreign: bool }
 
 fn key_ok(k: &str) -> bool { !k.is_empty() && k.len() <= 200 && k.bytes().all(|b| b.is_ascii_alphanumeric() || b"_.,-".contains(&b)) }
 fn val_ok(v: &str) -> bool { v.len() <= 4000 && !v.chars().any(|c| c == '\r' || c == '\n' || c == '\0') }
@@ -39,17 +40,22 @@ pub fn merge_ini(stock: &[u8], adds: &[(String, String)]) -> Result<(Vec<u8>, Me
     while lines.last().map(|l| l.is_empty()).unwrap_or(false) { lines.pop(); }
     let mut index = std::collections::HashMap::new();
     for (i, l) in lines.iter().enumerate() { if let Some(p) = l.find('=') { index.entry(l[..p].to_string()).or_insert(i); } }
+    // About one line in seven has a key written "some_key,P". The game's data refers to it as "some_key", so either spelling finds it; the
+    // line keeps the key exactly as the game wrote it.
+    let at = |index: &std::collections::HashMap<String, usize>, k: &str| index.get(k).or_else(|| index.get(&format!("{k},P"))).copied();
     let (mut replaced, mut added, mut skipped, mut sample) = (0usize, 0usize, 0usize, Vec::new());
     for (k, v) in adds {
         let v = if v.contains("{}") {
-            match index.get(k) {
-                Some(&i) => { let cur = &lines[i]; let own = cur.find('=').map(|p| &cur[p + 1..]).unwrap_or(""); v.replace("{}", own) }
+            match at(&index, k) {
+                Some(i) => { let cur = &lines[i]; let own = cur.find('=').map(|p| &cur[p + 1..]).unwrap_or(""); v.replace("{}", own) }
                 None => { skipped += 1; continue; }
             }
         } else { v.clone() };
-        let line = format!("{k}={v}");
-        match index.get(k) {
-            Some(&i) => { if lines[i] != line { if sample.len() < 40 { sample.push(Change { key: k.clone(), before: lines[i].clone(), after: line.clone() }); } lines[i] = line; replaced += 1; } }
+        let found = at(&index, k);
+        let own_key = found.and_then(|i| lines[i].split('=').next()).unwrap_or(k).to_string();
+        let line = format!("{own_key}={v}");
+        match found {
+            Some(i) => { if lines[i] != line { if sample.len() < 40 { sample.push(Change { key: k.clone(), before: lines[i].clone(), after: line.clone() }); } lines[i] = line; replaced += 1; } }
             None => { if sample.len() < 40 { sample.push(Change { key: k.clone(), before: String::new(), after: line.clone() }); } index.insert(k.clone(), lines.len()); lines.push(line); added += 1; }
         }
     }
@@ -92,10 +98,21 @@ fn prune(dir: &Path, prefix: &str) {
 
 fn count(dir: &Path, prefix: &str) -> usize { fs::read_dir(dir).into_iter().flatten().filter_map(|e| e.ok()).filter(|e| e.file_name().to_string_lossy().starts_with(prefix)).count() }
 
+/// A short fingerprint of a text file (length and FNV-1a), kept in written.txt so we can tell our own file from one another tool put there.
+fn print_of(b: &[u8]) -> String { format!("{}:{:016x}", b.len(), b.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, x| (h ^ u64::from(*x)).wrapping_mul(0x0100_0000_01b3))) }
+
+/// Is the text file in place someone else's? Yes when it is there and Field Notes was never applied, or it differs from what we last wrote.
+/// An install from before written.txt existed cannot tell, so it counts as ours until the next apply.
+fn foreign(g: &Path, f: &Path) -> bool {
+    if !g.exists() { return false; }
+    if !f.join("state.txt").exists() { return true; }
+    match fs::read_to_string(f.join("written.txt")) { Ok(w) => fs::read(g).map(|b| print_of(&b) != w.trim()).unwrap_or(false), Err(_) => false }
+}
+
 pub fn status(base: &Path) -> Status {
     let (g, c, f) = targets(base);
     let language_ok = fs::read_to_string(&c).map(|t| !set_language(&t).1).unwrap_or(false);
-    Status { applied: f.join("state.txt").exists(), has_global: g.exists(), has_cfg: c.exists(), backups: count(&f, "global-") + count(&f, "user-"), language_ok }
+    Status { applied: f.join("state.txt").exists() && g.exists(), foreign: foreign(&g, &f), has_global: g.exists(), has_cfg: c.exists(), backups: count(&f, "global-") + count(&f, "user-"), language_ok }
 }
 
 /// Write the merged text file and make sure user.cfg selects English. `epoch` names the rotating backups.
@@ -110,9 +127,16 @@ pub fn apply(base: &Path, stock: &[u8], adds: &[(String, String)], epoch: u64) -
         if c.exists() { fs::copy(&c, f.join("original-user.cfg")).map_err(|e| format!("Could not back up user.cfg: {e}"))?; }
         write_atomic(&f.join("state.txt"), format!("had_global={}\nhad_cfg={}\nepoch={epoch}\n", g.exists() as u8, c.exists() as u8).as_bytes())?;
     }
+    else if foreign(&g, &f) {
+        // another tool's file landed on top of ours: that is now what Restore original must bring back
+        fs::copy(&g, f.join("original-global.ini")).map_err(|e| format!("Could not back up global.ini: {e}"))?;
+        let st = fs::read_to_string(f.join("state.txt")).map_err(|e| format!("Could not read the backup notes: {e}"))?;
+        write_atomic(&f.join("state.txt"), st.replace("had_global=0", "had_global=1").as_bytes())?;
+    }
     if g.exists() { fs::copy(&g, f.join(format!("global-{epoch:012}.ini"))).map_err(|e| format!("Could not back up global.ini: {e}"))?; }
     if c.exists() { fs::copy(&c, f.join(format!("user-{epoch:012}.cfg"))).map_err(|e| format!("Could not back up user.cfg: {e}"))?; }
     write_atomic(&g, &bytes)?;
+    write_atomic(&f.join("written.txt"), print_of(&bytes).as_bytes())?;
     let cfg_old = fs::read_to_string(&c).unwrap_or_default();
     let (cfg_new, changed) = set_language(&cfg_old);
     if changed || !c.exists() { write_atomic(&c, cfg_new.as_bytes())?; }
@@ -127,7 +151,7 @@ pub fn rollback(base: &Path) -> Result<(), String> {
     let had = |k: &str| state.lines().any(|l| l.trim() == format!("{k}=1"));
     if had("had_global") { fs::copy(f.join("original-global.ini"), &g).map_err(|e| format!("Could not restore global.ini: {e}"))?; } else if g.exists() { fs::remove_file(&g).map_err(|e| format!("Could not remove global.ini: {e}"))?; }
     if had("had_cfg") { fs::copy(f.join("original-user.cfg"), &c).map_err(|e| format!("Could not restore user.cfg: {e}"))?; } else if c.exists() { fs::remove_file(&c).map_err(|e| format!("Could not remove user.cfg: {e}"))?; }
-    let _ = fs::remove_file(f.join("state.txt")); let _ = fs::remove_file(f.join("original-global.ini")); let _ = fs::remove_file(f.join("original-user.cfg"));
+    let _ = fs::remove_file(f.join("state.txt")); let _ = fs::remove_file(f.join("written.txt")); let _ = fs::remove_file(f.join("original-global.ini")); let _ = fs::remove_file(f.join("original-user.cfg"));
     Ok(())
 }
 
@@ -351,6 +375,34 @@ mod tests {
         assert_eq!(fs::read_to_string(&c).unwrap(), "g_language = german\r\nr_fov=90\r\n");
         assert!(!f.join("state.txt").exists() && !status(&base).applied);
         assert!(rollback(&base).is_err());
+    }
+    #[test]
+    fn keys_the_game_marks_with_p_are_found_and_keep_their_mark() {
+        let s = |k: &str, v: &str| (k.to_string(), v.to_string());
+        let (out, m) = merge_ini(b"a_title,P=Salvager Needed\nb=2\n", &[s("a_title", "{} [100 REP]"), s("b", "{}!")]).unwrap();
+        assert_eq!(String::from_utf8(out).unwrap(), "\u{feff}a_title,P=Salvager Needed [100 REP]\r\nb=2!\r\n");
+        assert_eq!((m.replaced, m.added, m.skipped), (2, 0, 0));
+    }
+    #[test]
+    fn another_tools_text_is_noticed_and_comes_back_on_rollback() {
+        let b = tmp("foreign"); let (g, _, f) = targets(&b); let adds = [s("t", "{} [1 REP]")];
+        assert!(!status(&b).foreign && !status(&b).applied);                         // no file at all
+        apply(&b, b"t=Stock\n", &adds, 1).unwrap();
+        assert!(status(&b).applied && !status(&b).foreign);                          // ours
+        fs::write(&g, "t=Other tool\r\n").unwrap();
+        assert!(status(&b).foreign);
+        apply(&b, b"t=Stock\n", &adds, 2).unwrap();
+        assert!(!status(&b).foreign && fs::read_to_string(&g).unwrap().contains("t=Stock [1 REP]"));
+        rollback(&b).unwrap();
+        assert_eq!(fs::read_to_string(&g).unwrap(), "t=Other tool\r\n");             // theirs is back, though nothing was there at first
+        assert!(status(&b).foreign && !f.join("written.txt").exists());              // never applied and a file is there
+        // our file deleted (Verify Files, a reinstall): no longer applied, so it can be written again
+        apply(&b, b"t=Stock\n", &adds, 3).unwrap(); fs::remove_file(&g).unwrap();
+        assert!(!status(&b).applied && !status(&b).foreign);
+        // an older version's install has no written.txt: it is taken as ours
+        apply(&b, b"t=Stock\n", &adds, 4).unwrap(); fs::remove_file(f.join("written.txt")).unwrap(); fs::write(&g, "t=x\r\n").unwrap();
+        assert!(status(&b).applied && !status(&b).foreign);
+        let _ = fs::remove_dir_all(&b);
     }
     #[test]
     fn rollback_deletes_files_the_module_created_and_backups_rotate() {
